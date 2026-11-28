@@ -66,8 +66,10 @@ object AppLanguage {
     fun launchContext(base: Context): Context {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val manager = base.getSystemService(LocaleManager::class.java)
-            if (manager != null && manager.applicationLocales.isEmpty) {
+            if (manager != null && manager.applicationLocales.isEmpty &&
+                !prefs(base).getBoolean(KEY_INITIALIZED, false)) {
                 manager.applicationLocales = LocaleList.forLanguageTags("ru")
+                prefs(base).edit().putBoolean(KEY_INITIALIZED, true).apply()
             }
             return base
         }
@@ -97,6 +99,7 @@ object AppLanguage {
     fun set(context: Context, tag: String) {
         val clean = matchOption(tag)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            prefs(context).edit().putBoolean(KEY_INITIALIZED, true).apply()
             context.getSystemService(LocaleManager::class.java)?.applicationLocales =
                 if (clean.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(clean)
             return
@@ -153,4 +156,5 @@ object AppLanguage {
 
     private const val PREFS = "app_language"
     private const val KEY = "tag"
+    private const val KEY_INITIALIZED = "initialized"
 }
