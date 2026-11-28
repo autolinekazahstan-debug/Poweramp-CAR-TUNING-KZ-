@@ -209,7 +209,15 @@ jobs:
 
                 - name: Install Android SDK, NDK and CMake
                   run: |
-                    sdkmanager --licenses
+                    SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+                    SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -maxdepth 3 -type f -name sdkmanager | sort -V | tail -n1)"
+                    test -n "$SDKMANAGER"
+                    echo "$SDK_ROOT" >> "$GITHUB_ENV"
+                    echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+                    echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+                    echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+                    export PATH="$(dirname "$SDKMANAGER"):$PATH"
+                    yes | sdkmanager --licenses
                     sdkmanager "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1" "ndk;29.0.14206865"
 
                 - name: Build standalone player
@@ -232,7 +240,15 @@ jobs:
 
       - name: Install Android SDK, NDK and CMake
         run: |
-          sdkmanager --licenses
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -maxdepth 3 -type f -name sdkmanager | sort -V | tail -n1)"
+          test -n "$SDKMANAGER"
+          echo "$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          export PATH="$(dirname "$SDKMANAGER"):$PATH"
+          yes | sdkmanager --licenses
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1" "ndk;29.0.14206865"
 
       - name: Build the rebranded standalone APK
