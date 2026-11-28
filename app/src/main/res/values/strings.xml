@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CAR TUNING KZ</string>
+    <string name="skin_name">CAR TUNING KZ — RED</string>
+    <string name="skin_author">CAR TUNING KZ</string>
+    <string name="skin_description">Красно-чёрная тема Poweramp. Оригинальный аудиодвижок и визуализаторы остаются в Poweramp.</string>
+    <string name="launcher_message">Установите тему CAR TUNING KZ, затем выберите её в настройках оформления Poweramp.</string>
+</resources>
