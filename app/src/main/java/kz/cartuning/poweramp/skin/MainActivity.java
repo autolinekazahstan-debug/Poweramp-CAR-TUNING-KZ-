@@ -204,6 +204,20 @@ public final class MainActivity extends Activity {
         songNames.addView(nowArtist);
         songLine.addView(songNames, new LinearLayout.LayoutParams(0, -2, 1));
         TextView queue = text("QUEUE  ≡", 9, 0xFFE9A1A8, true);
+        queue.setOnClickListener(v -> {
+            if (tracks.isEmpty()) {
+                Toast.makeText(this, "Медиатека пока пуста", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            String[] items = new String[tracks.size()];
+            for (int i = 0; i < tracks.size(); i++) {
+                Track item = tracks.get(i);
+                items[i] = String.format(Locale.getDefault(), "%02d  %s  —  %s",
+                        i + 1, item.title, item.artist);
+            }
+            new AlertDialog.Builder(this).setTitle("PLAY QUEUE").setItems(items,
+                    (dialog, which) -> playTrack(which)).show();
+        });
         songLine.addView(queue);
         playerPanel.addView(songLine);
 
@@ -584,7 +598,6 @@ public final class MainActivity extends Activity {
             super.onDraw(c);
             float w = getWidth(), h = getHeight();
             c.save();
-            c.clipRect(0, 0, w, h, new android.graphics.Path());
             p.setShader(new android.graphics.LinearGradient(0, 0, w, h,
                     new int[]{0xFF6D1023, 0xFF210E19, 0xFF090B10},
                     null, android.graphics.Shader.TileMode.CLAMP));
