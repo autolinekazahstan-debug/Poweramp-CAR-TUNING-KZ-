@@ -84,7 +84,6 @@ import tf.monochrome.android.R
 import tf.monochrome.android.ui.components.LocalGlassBackdrop
 import tf.monochrome.android.ui.mixer.GlassChoiceChip
 import tf.monochrome.android.ui.navigation.LocalBottomChromeInset
-import tf.monochrome.android.ui.navigation.RADIO_PAGE_ID
 import tf.monochrome.android.ui.navigation.Screen
 import tf.monochrome.android.ui.navigation.navigateSafe
 import tf.monochrome.android.ui.navigation.navigateTool
@@ -129,7 +128,7 @@ fun StatsScreen(
     val openTarget: (AchievementTarget, AchievementState) -> Unit = { target, state ->
         when (target) {
             AchievementTarget.DISCOVER -> onOpenPage(Screen.Discover.route)
-            AchievementTarget.RADIO -> onOpenPage(RADIO_PAGE_ID)
+            AchievementTarget.RADIO -> onOpenPage(Screen.Discover.route)
             AchievementTarget.SETTINGS_MISSING_TAB -> navController.navigateTool(
                 Screen.Settings,
                 Screen.Settings.createRoute(state.remaining.firstOrNull()?.let { runCatching { settingsTabIndex(it) }.getOrNull() } ?: 0),
