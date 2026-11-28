@@ -2,8 +2,7 @@ package kz.cartuning.player;
 
 /**
  * CAR TUNING KZ DSP core v1.
- * Allocation-free biquad sample processor. The player pipeline integration and
- * PCM renderer are staged separately; this class is the deterministic DSP kernel.
+ * Allocation-free biquad sample processor used by the Media3 PCM output chain.
  */
 public final class CarDspProcessor {
     public static final int BANDS = 10;
@@ -49,16 +48,28 @@ public final class CarDspProcessor {
 
     private static final class Biquad {
         private float b0=1,b1=0,b2=0,a1=0,a2=0,z1=0,z2=0;
+        private volatile float targetB0=1,targetB1=0,targetB2=0,targetA1=0,targetA2=0;
+        private volatile int rampRemaining=0;
         void configurePeak(int rate,float hz,float q,float db) {
             if(rate<=0)return;
             double w=2.0*Math.PI*Math.min(hz,rate*0.45)/rate;
             double cw=Math.cos(w), sw=Math.sin(w), A=Math.pow(10.0,db/40.0);
             double alpha=sw/(2.0*Math.max(0.1,q));
             double aa0=1.0+alpha/A;
-            b0=(float)((1.0+alpha*A)/aa0); b1=(float)((-2.0*cw)/aa0); b2=(float)((1.0-alpha*A)/aa0);
-            a1=(float)((-2.0*cw)/aa0); a2=(float)((1.0-alpha/A)/aa0);
+            targetB0=(float)((1.0+alpha*A)/aa0); targetB1=(float)((-2.0*cw)/aa0); targetB2=(float)((1.0-alpha*A)/aa0);
+            targetA1=(float)((-2.0*cw)/aa0); targetA2=(float)((1.0-alpha/A)/aa0);
+            rampRemaining=256;
         }
         float process(float x) {
+            int remaining = rampRemaining;
+            if (remaining > 0) {
+                b0 += (targetB0 - b0) / remaining;
+                b1 += (targetB1 - b1) / remaining;
+                b2 += (targetB2 - b2) / remaining;
+                a1 += (targetA1 - a1) / remaining;
+                a2 += (targetA2 - a2) / remaining;
+                rampRemaining = remaining - 1;
+            }
             float y=b0*x+z1;
             z1=b1*x-a1*y+z2; z2=b2*x-a2*y;
             return y;
