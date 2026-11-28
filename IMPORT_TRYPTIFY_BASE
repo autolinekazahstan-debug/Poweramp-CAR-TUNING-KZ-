@@ -1,1 +1,1 @@
-Re-run import/build after excluding all upstream workflow files from the application commit. Fixes GitHub App workflow permission rejection.
+Re-import Tryptify 1.9.51, fix workflow commit scope, verify APK artifact.
