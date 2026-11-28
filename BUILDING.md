@@ -44,3 +44,9 @@ app/build/outputs/apk/debug/app-debug.apk
 - Визуализаторы MilkDrop, Lua, GLSL shaders, пресеты, аудиодвижок и DSP не изменяются.
 - Skin SDK не позволяет гарантированно перекрасить все внутренние элементы любого экрана. Неподдерживаемые части остаются оригинальными.
 - После сборки APK необходимо установить и проверить на устройстве с Poweramp Build 981.
+
+## Автоматическая сборка GitHub Actions
+
+Workflow `.github/workflows/build-skin.yml` собирает debug APK при изменениях исходников в `main` или вручную через Actions → Build CAR TUNING KZ skin → Run workflow.
+
+Для автоматической сборки workflow временно скачивает официальный resources-only архив Build 978 из репозитория Poweramp API. Это архив ресурсов для компиляции темы, а не бинарник плеера. Для наиболее точной сборки под установленный Build 981 предпочтительно локально использовать оригинальный `Poweramp-build-981-uni.apk` как reference-файл.
