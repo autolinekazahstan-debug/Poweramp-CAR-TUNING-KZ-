@@ -238,7 +238,7 @@ val SettingsSearchIndex: List<SettingsEntry> = listOf(
     // Renamed with the header it points at: SettingsSearchIndexTest greps the
     // settings screens for every title here, so the two move together or the
     // build fails. "library" is a keyword now because it left the title.
-    entry("Nav bar", R.string.settings_tab_bar, "Library", listOf("navigation", "tab bar", "tabs", "buttons", "discover", "radio", "playlists", "favorites", "downloads", "local", "bottom bar")),
+    entry("Nav bar", R.string.settings_tab_bar, "Library", listOf("navigation", "tab bar", "tabs", "buttons", "discover", "playlists", "favorites", "downloads", "local", "bottom bar")),
     entry("Hide mini player when the nav bar shows", R.string.settings_mini_player_hide_with_tabs, "Library", listOf("mini player", "nav bar", "tab bar", "scroll", "hide", "bottom bar")),
     entry("Library sections", R.string.settings_library_sections, "Library", listOf("reorder", "order", "hide", "pages", "local", "playlists", "favorites", "downloads")),
     entry("Local folders", R.string.settings_local_media_scanning, "Library", listOf("storage", "saf", "sd card", "path")),
@@ -268,9 +268,6 @@ val SettingsSearchIndex: List<SettingsEntry> = listOf(
     ),
     entry("Show what I'm playing", R.string.settings_show_what_i_m_playing, "Connections", listOf("discord", "presence", "rich", "status", "playing")),
 
-    // ── Radio ───────────────────────────────────────────────────────────
-    entry("AI radio", R.string.search_ai_radio, "Radio", listOf("station", "recommend", "queue", "seed")),
-    entry("Radio weights", R.string.search_radio_weights, "Radio", listOf("tuning", "style", "familiar", "adventurous", "new songs", "originals", "similarity", "novelty", "familiarity")),
 
     // ── System ──────────────────────────────────────────────────────────
     entry("Performance", R.string.settings_performance, "System", listOf("battery", "fps", "low power", "glass", "blur")),
