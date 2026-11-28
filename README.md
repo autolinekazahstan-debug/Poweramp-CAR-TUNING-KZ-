@@ -1,36 +1,34 @@
-# CAR TUNING KZ — красная тема для Poweramp
+# CAR TUNING KZ Player
 
-Проект содержит исходники отдельной темы **CAR TUNING KZ — RED** для Poweramp Build 981.
+**CAR TUNING KZ** — самостоятельный Android-аудиоплеер с фирменным красно-чёрным интерфейсом. Приложение больше не запускает и не требует установленный Poweramp.
 
-**Важно:** это не модифицированная копия Poweramp. Тема устанавливается отдельным APK и применяется к оригинальному Poweramp через официальный механизм Poweramp v3 Skin SDK. Так сохраняются исходный аудиодвижок, DSP, эквалайзер, эффекты, музыкальная библиотека, MilkDrop runtime, визуализации, шейдеры и пресеты — они остаются в исходном приложении.
+## Уже реализовано в первой версии проекта
 
-## Что уже создано
+- Самостоятельный Android-проект с собственным package ID: `kz.cartuning.player`.
+- Воспроизведение локальных аудиофайлов через AndroidX Media3 ExoPlayer.
+- Чтение музыкальной библиотеки устройства через MediaStore.
+- Список треков, текущий трек, play/pause, следующий/предыдущий и перемотка.
+- Панель эквалайзера на системном Android Equalizer API.
+- Подключение BassBoost и Virtualizer, если они поддерживаются устройством.
+- Экран LIVE SPECTRUM на Android Visualizer API.
+- Красно-чёрная тема CAR TUNING KZ.
 
-- Android-проект отдельного Poweramp Skin APK.
-- Метаданные темы CAR TUNING KZ.
-- Красно-чёрная палитра, основанная на штатной тёмной теме Poweramp.
-- Только цветовые overrides; MilkDrop/visualizer ресурсы не переопределяются.
-- Инструкция локальной сборки: [BUILDING.md](BUILDING.md).
+## Что пока не реализовано
+
+Это ранний рабочий каркас, а не готовая замена Poweramp. Пока нет полноценной фоновой службы/MediaSession, сканирования папок и плейлистов, обложек альбомов, gapless/crossfade, ReplayGain, пользовательских пресетов EQ, импорта MilkDrop-паков и продвинутого 3D-визуализатора.
+
+Закрытый движок Poweramp, его проприетарные DSP-модули, MilkDrop runtime и пресеты не были скопированы. Используются независимые Android-компоненты; доступность системных аудиоэффектов зависит от устройства.
 
 ## Сборка
 
-Для линковки ресурсов необходим именно исходный APK пользователя. Скопируйте его в корень проекта как `Poweramp-build-981-uni.apk`. Этот файл исключён из Git и не должен публиковаться в открытом репозитории.
+Открой проект в Android Studio (JDK 17, Android SDK 35) или запусти:
 
-Затем откройте проект в Android Studio (JDK 17, Android SDK 35) или выполните `gradle :app:assembleDebug`. Подробности — в [BUILDING.md](BUILDING.md).
+```bash
+gradle :app:assembleDebug
+```
 
-## Официальная техническая база
+GitHub Actions автоматически собирает debug APK при изменениях Android-проекта и публикует его как artifact.
 
-- [Poweramp Skin SDK sample](https://github.com/maxmpz/powerampapi/tree/master/poweramp_skin_sample)
-- [Документация Poweramp v3 Skin](https://github.com/maxmpz/powerampapi/blob/master/poweramp_skin_sample/readme.md)
-- [Справочник цветовых атрибутов](https://github.com/maxmpz/powerampapi/blob/master/poweramp_skin_sdk/reference_resources/values/attrs-colors.xml)
+## План развития
 
-## Текущий статус
-
-- [x] Репозиторий и Android skin project созданы.
-- [x] Имя и метаданные CAR TUNING KZ добавлены.
-- [x] Красно-чёрные цветовые overrides добавлены.
-- [x] Оригинальный Poweramp APK исключён из Git.
-- [x] Debug APK успешно собран через GitHub Actions с официальными reference-ресурсами Poweramp Build 1037.
-- [ ] Проверка установки и темы на устройстве с Poweramp Build 981 (ещё не выполнена; точная локальная сборка по APK Build 981 остаётся следующим этапом).
-
-Собираемый skin APK пока не проверен на устройстве. Не считайте его готовым релизом до успешной сборки и тестирования.
+Смотри [STANDALONE_PLAYER_ROADMAP.md](docs/STANDALONE_PLAYER_ROADMAP.md).
