@@ -15,7 +15,6 @@
         <meta-data
             android:name="com.maxmpz.PowerampSkins"
             android:resource="@xml/skins" />
-
         <activity
             android:name=".MainActivity"
             android:exported="true">
