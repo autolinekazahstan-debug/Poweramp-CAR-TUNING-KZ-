@@ -15,9 +15,9 @@ android {
     }
 
     androidResources {
-        def powerampApk = rootProject.file('Poweramp-build-981.apk')
+        def powerampApk = rootProject.file('Poweramp-build-981-uni.apk')
         if (!powerampApk.exists()) {
-            throw new GradleException("Missing Poweramp-build-981.apk. Copy your own Build 981 APK to the project root; do not commit it.")
+            throw new GradleException("Missing Poweramp-build-981-uni.apk. Copy your own Build 981 APK to the project root; do not commit it.")
         }
         def params = [
             "--package-id", "0x80",
