@@ -285,7 +285,8 @@ public final class MainActivity extends Activity {
         panel.setPadding(dp(16), dp(10), dp(16), dp(10));
         short[] range = equalizer.getBandLevelRange();
         for (short band = 0; band < equalizer.getNumberOfBands(); band++) {
-            int freq = equalizer.getCenterFreq(band) / 1000;
+            final short bandIndex = band;
+            int freq = equalizer.getCenterFreq(bandIndex) / 1000;
             TextView label = text(freq + " Hz", 12, Color.WHITE, true);
             panel.addView(label);
             SeekBar slider = new SeekBar(this);
@@ -335,7 +336,6 @@ public final class MainActivity extends Activity {
         player.prepare();
         player.play();
         syncNowPlaying();
-        initEffects();
     }
 
     private void initEffects() {
