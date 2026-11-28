@@ -251,23 +251,14 @@ jobs:
       - name: Build the rebranded standalone APK
         run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
 
-      - name: Commit imported source and CAR TUNING KZ branding
+      - name: Verify APK output
         shell: bash
         run: |
           set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          # GitHub App tokens are not permitted to update workflow files.
-          # Keep workflow definitions managed by the repository owner and
-          # commit the imported application/source/assets only.
-          git reset -- .github/workflows/
-          if ! git diff --cached --quiet; then
-            git commit -m "Import Tryptify 1.9.51 as CAR TUNING KZ audio foundation"
-            git push origin HEAD:rebuild/tryptify-native-engine
-          else
-            echo "No application/source changes to commit."
-          fi
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          ls -lh "$APK"
+          stat -c "APK_BYTES=%s" "$APK"
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
@@ -275,3 +266,18 @@ jobs:
           name: CAR-TUNING-KZ-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Commit imported source and CAR TUNING KZ branding
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Stage application files only. Never stage any workflow definition.
+          git add -A -- app gradle gradlew gradlew.bat settings.gradle.kts build.gradle.kts gradle.properties README.md LICENSE CAR_TUNING_KZ_OPEN_SOURCE_BASE.md third_party
+          if ! git diff --cached --quiet; then
+            git commit -m "Import Tryptify 1.9.51 as CAR TUNING KZ audio foundation"
+            git push origin HEAD:rebuild/tryptify-native-engine
+          else
+            echo "No application/source changes to commit."
+          fi
