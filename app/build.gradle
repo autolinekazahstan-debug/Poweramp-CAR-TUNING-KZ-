@@ -15,9 +15,11 @@ android {
     }
 
     androidResources {
-        def powerampApk = rootProject.file('Poweramp-build-981-uni.apk')
+        def exactBuildResources = rootProject.file('Poweramp-build-981-uni.apk')
+        def sdkFallbackResources = rootProject.file('Poweramp-build-978-resources.zip')
+        def powerampApk = exactBuildResources.exists() ? exactBuildResources : sdkFallbackResources
         if (!powerampApk.exists()) {
-            throw new GradleException("Missing Poweramp-build-981-uni.apk. Copy your own Build 981 APK to the project root; do not commit it.")
+            throw new GradleException("Missing Poweramp resources. Place your own Build 981 APK at project root as Poweramp-build-981-uni.apk, or use the CI-provided official Build 978 resources archive.")
         }
         def params = [
             "--package-id", "0x80",
