@@ -112,16 +112,6 @@ fun LibraryIndexList(
         items(LibraryCategory.entries, key = { it.id }, contentType = { "category" }) { category ->
             CategoryTile(category.icon, stringResource(category.label)) { onSelect(category) }
         }
-        if (onGalaxy != null) {
-            item(key = "galaxy", contentType = "category") {
-                CategoryTile(tf.monochrome.android.ui.discover.galaxy.SystemGlyph, stringResource(R.string.library_galaxy), onGalaxy)
-            }
-        }
-        if (onTryptMania != null) {
-            item(key = "trypt_mania", contentType = "category") {
-                CategoryTile(Icons.Default.SportsEsports, stringResource(R.string.trypt_mania_beta), onTryptMania)
-            }
-        }
     }
 }
 
