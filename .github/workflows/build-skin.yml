@@ -46,8 +46,8 @@ jobs:
       - name: Download official Poweramp resource reference
         run: |
           curl --fail --location --retry 3 \
-            https://raw.githubusercontent.com/maxmpz/powerampapi/master/Poweramp-build-978-resources.zip \
-            --output Poweramp-build-978-resources.zip
+            https://raw.githubusercontent.com/maxmpz/powerampapi/master/Poweramp-build-1037-resources.zip \
+            --output Poweramp-build-1037-resources.zip
 
       - name: Build skin APK
         run: gradle :app:assembleDebug
