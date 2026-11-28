@@ -1,0 +1,9 @@
+.gradle/
+.idea/
+local.properties
+**/build/
+*.iml
+Poweramp-build-981.apk
+Poweramp*.apk
+*.jks
+*.keystore
