@@ -390,16 +390,28 @@ class MediaStoreSource @Inject constructor(
         }
 
         /**
-         * True when [path] falls under one of [roots] (or roots is empty =
-         * unrestricted). A root matches its own path and descendants only —
-         * the trailing '/' in the prefix check keeps /Music from also
-         * matching /MusicVideos.
+         * True when [path] belongs to the phone's shared storage or to one of
+         * the explicitly added external folders.
+         *
+         * The phone library is always included. Added roots extend it (most
+         * importantly, a USB flash drive on a car head unit); they must never
+         * replace it. Previously, choosing a USB folder made [roots] non-empty
+         * and silently hid every song stored on the phone.
+         *
+         * A root matches its own path and descendants only — the trailing '/'
+         * keeps /Music from also matching /MusicVideos.
          */
         fun isUnderRoots(path: String, roots: Set<String>): Boolean {
             if (roots.isEmpty()) return true
+            val normalizedPath = path.trimEnd('/')
+            val phoneRoots = listOf("/storage/emulated/0", "/sdcard", "/mnt/sdcard")
+            if (phoneRoots.any { root ->
+                    normalizedPath == root || normalizedPath.startsWith("$root/")
+                }
+            ) return true
             return roots.any { root ->
                 val r = root.trimEnd('/')
-                path == r || path.startsWith("$r/")
+                r.isNotEmpty() && (normalizedPath == r || normalizedPath.startsWith("$r/"))
             }
         }
 
