@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<skins xmlns:android="http://schemas.android.com/apk/res/android" targetBuild="981">
+    <skin
+        name="@string/skin_name"
+        author="@string/skin_author"
+        description="@string/skin_description"
+        style="@style/CarTuningKZ" />
+</skins>
