@@ -45,8 +45,18 @@ def translate_one(text):
 
 def translate_many(values):
     values = list(dict.fromkeys(v for v in values if v and re.search(r"[A-Za-z]{2}",v) and v not in cache))
-    for start in range(0,len(values),6):
-        batch = values[start:start+6]
+    batches = []
+    current = []
+    current_chars = 0
+    for value in values:
+        if current and (len(current) >= 20 or current_chars + len(value) > 2500):
+            batches.append(current)
+            current, current_chars = [], 0
+        current.append(value)
+        current_chars += len(value)
+    if current:
+        batches.append(current)
+    for batch in batches:
         if len(batch)>1:
             try:
                 protected_batches = []
