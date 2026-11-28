@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Russian Android resources and translate literal Compose UI labels."""
+"""Generate Russian Android resources; rate-limited translation cache is checkpointed per string."""
 import concurrent.futures, json, re, time, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
