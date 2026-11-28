@@ -116,7 +116,7 @@ class AppTabsTest {
         assertEquals(listOf("favorites", "discover"), sanitizeNavBarSlots(listOf("favorites", "favorites")))
         assertEquals(listOf("local", "discover"), sanitizeNavBarSlots(listOf("no_such_page", "local")))
         assertEquals(listOf("local", "playlists"), sanitizeNavBarSlots(listOf("local", "playlists", "favorites")))
-        assertEquals(listOf("discover", RADIO_PAGE_ID), sanitizeNavBarSlots(listOf("", "home", SEARCH_PAGE_ID)))
+        assertEquals(listOf("discover", "local"), sanitizeNavBarSlots(listOf("", "home", SEARCH_PAGE_ID)))
     }
 
     @Test
