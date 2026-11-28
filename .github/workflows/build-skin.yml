@@ -11,6 +11,9 @@ on:
       - "gradle.properties"
       - ".github/workflows/build-skin.yml"
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,8 +32,13 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      # The legacy Android SDK package "tools" was removed from Google's
+      # repository. Install only platform-tools here; install the required
+      # platform and build-tools explicitly in the next step.
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
