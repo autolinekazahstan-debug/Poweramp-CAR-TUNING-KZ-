@@ -314,7 +314,6 @@ fun DiscoverScreen(
                             hearted = pick.genre.id in heartedGenres,
                             starting = starting == pick.genre.id,
                             onPlay = { viewModel.playGenre(pick.genre.id, playerViewModel) },
-                            onRadio = { viewModel.radioGenre(pick.genre.id, playerViewModel) },
                             onHeart = { viewModel.toggleHeartGenre(pick.genre.id) },
                             onOpenMap = {
                                 viewModel.openOnMap(pick.genre.id, withHistory = false)
@@ -365,7 +364,6 @@ fun DiscoverScreen(
                 add(FeedCard.DECK to 0)
                 add(FeedCard.GALAXY to 1)
                 if (spotlight != null) add(FeedCard.SPOTLIGHT to 3)
-                add(FeedCard.WORLD_RADIO to 5)
             }
             val feedCard: @Composable (FeedCard) -> Unit = { card ->
                 when (card) {
@@ -397,14 +395,6 @@ fun DiscoverScreen(
                                 },
                             )
                         }
-                    }
-                    FeedCard.WORLD_RADIO -> DiscoverGlassCard(
-                        haze = haze,
-                        // A page, not a destination: move the pager rather
-                        // than pushing a screen onto the stack.
-                        onClick = { onSelectPage(tf.monochrome.android.ui.navigation.RADIO_PAGE_ID) },
-                    ) {
-                        WorldRadioCard()
                     }
                 }
             }
@@ -991,5 +981,4 @@ private enum class FeedCard(val key: String) {
     DECK("card_deck"),
     GALAXY("card_galaxy"),
     SPOTLIGHT("card_spotlight"),
-    WORLD_RADIO("card_world_radio"),
 }
