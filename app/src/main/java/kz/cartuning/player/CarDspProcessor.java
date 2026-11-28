@@ -12,6 +12,7 @@ public final class CarDspProcessor {
     private final Biquad[] right = new Biquad[BANDS];
     private final float[] gains = new float[BANDS];
     private float preamp = 1f;
+    private int sampleRate = 48000;
     private float limiterCeiling = 0.98f;
 
     public CarDspProcessor() {
@@ -20,8 +21,16 @@ public final class CarDspProcessor {
     public synchronized void setBandGainDb(int band,float db,int sampleRate) {
         if(band<0||band>=BANDS) throw new IllegalArgumentException("band");
         gains[band]=Math.max(-12f,Math.min(12f,db));
-        left[band].configurePeak(sampleRate,CENTER_HZ[band],1.0f,gains[band]);
-        right[band].configurePeak(sampleRate,CENTER_HZ[band],1.0f,gains[band]);
+        left[band].configurePeak(this.sampleRate,CENTER_HZ[band],1.0f,gains[band]);
+        right[band].configurePeak(this.sampleRate,CENTER_HZ[band],1.0f,gains[band]);
+    }
+    public synchronized void configureSampleRate(int rate) {
+        if (rate <= 0) return;
+        sampleRate = rate;
+        for (int i = 0; i < BANDS; i++) {
+            left[i].configurePeak(sampleRate, CENTER_HZ[i], 1.0f, gains[i]);
+            right[i].configurePeak(sampleRate, CENTER_HZ[i], 1.0f, gains[i]);
+        }
     }
     public void setPreampDb(float db){ preamp=(float)Math.pow(10.0,Math.max(-12,Math.min(6,db))/20.0); }
     public void setLimiterCeiling(float ceiling){ limiterCeiling=Math.max(0.5f,Math.min(0.999f,ceiling)); }
