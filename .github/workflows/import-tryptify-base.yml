@@ -259,8 +259,16 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Import Tryptify 1.9.51 as CAR TUNING KZ audio foundation"
-          git push origin HEAD:rebuild/tryptify-native-engine
+          # GitHub App tokens are not permitted to update workflow files.
+          # Keep workflow definitions managed by the repository owner and
+          # commit the imported application/source/assets only.
+          git reset -- .github/workflows/build-skin.yml .github/workflows/import-tryptify-base.yml
+          if ! git diff --cached --quiet; then
+            git commit -m "Import Tryptify 1.9.51 as CAR TUNING KZ audio foundation"
+            git push origin HEAD:rebuild/tryptify-native-engine
+          else
+            echo "No application/source changes to commit."
+          fi
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
