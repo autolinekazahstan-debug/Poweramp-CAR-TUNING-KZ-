@@ -3794,7 +3794,7 @@ private fun LibrarySettingsTab(viewModel: SettingsViewModel) {
         )
         // The two buttons between Home and Library. Each slot is a menu of the
         // pages that can go there, in the order Settings lists them: Discover,
-        // World radio, then the Library sections as the switcher orders them.
+        // The local music library and the other Library sections.
         val navBarSlots by viewModel.navBarSlots.collectAsStateWithLifecycle()
         val navChoices = tf.monochrome.android.ui.navigation.NAV_BAR_CHOICES
             .sortedBy { id -> pageOrder.indexOf(id).let { if (it < 0) Int.MAX_VALUE else it } }
