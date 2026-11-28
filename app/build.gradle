@@ -3,38 +3,24 @@ plugins {
 }
 
 android {
-    namespace 'kz.cartuning.poweramp.skin'
+    namespace 'kz.cartuning.player'
     compileSdk 35
 
     defaultConfig {
-        applicationId 'kz.cartuning.poweramp.skin'
-        minSdk 21
-        targetSdk 28
+        applicationId 'kz.cartuning.player'
+        minSdk 23
+        targetSdk 32
         versionCode 1
-        versionName '1.0.0'
-    }
-
-    androidResources {
-        def exactBuildResources = rootProject.file('Poweramp-build-981-uni.apk')
-        def sdkFallbackResources = rootProject.file('Poweramp-build-1037-resources.zip')
-        def powerampApk = exactBuildResources.exists() ? exactBuildResources : sdkFallbackResources
-        if (!powerampApk.exists()) {
-            throw new GradleException("Missing Poweramp resources. Place your own Build 981 APK at project root as Poweramp-build-981-uni.apk, or use the CI-provided official Build 1037 resources archive.")
-        }
-        def params = [
-            "--package-id", "0x80",
-            "-I", powerampApk.absolutePath
-        ]
-        def stableIds = file("stable-ids.txt")
-        if (stableIds.exists()) {
-            params += ["--stable-ids", stableIds.absolutePath]
-        }
-        params += ["--emit-ids", stableIds.absolutePath]
-        additionalParameters = params
+        versionName '0.1.0'
     }
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.5.1'
+    implementation 'androidx.media3:media3-common:1.5.1'
 }
