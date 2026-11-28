@@ -14,7 +14,6 @@ class AppTabsTest {
     fun `every page lights exactly one tab`() {
         assertEquals(AppTab.HOME, tabFor("home"))
         assertEquals(AppTab.DISCOVER, tabFor("discover"))
-        assertEquals(AppTab.RADIO, tabFor(RADIO_PAGE_ID))
         assertEquals(AppTab.SEARCH, tabFor(SEARCH_PAGE_ID))
         for (section in LIBRARY_PAGE_IDS) assertEquals(section, AppTab.LIBRARY, tabFor(section))
     }
@@ -44,17 +43,17 @@ class AppTabsTest {
     }
 
     @Test
-    fun `the pill holds Home, Discover, Radio and Library, with Search outside it`() {
+    fun `the pill holds Home, Discover and Library, with Search outside it`() {
         assertEquals(
-            listOf(AppTab.HOME, AppTab.DISCOVER, AppTab.RADIO, AppTab.LIBRARY),
+            listOf(AppTab.HOME, AppTab.DISCOVER, AppTab.LIBRARY),
             pillTabs(allPages),
         )
         assertFalse(AppTab.SEARCH in pillTabs(allPages))
     }
 
     @Test
-    fun `hiding Discover or Radio removes its tab and nothing else`() {
-        val pages = visiblePages(DEFAULT_PAGE_ORDER, setOf("discover", RADIO_PAGE_ID))
+    fun `hiding Discover removes its tab and nothing else`() {
+        val pages = visiblePages(DEFAULT_PAGE_ORDER, setOf("discover"))
         assertEquals(listOf(AppTab.HOME, AppTab.LIBRARY), pillTabs(pages))
     }
 
@@ -62,7 +61,7 @@ class AppTabsTest {
 
     @Test
     fun `out of the box the bar is what it always was`() {
-        assertEquals(listOf("discover", RADIO_PAGE_ID), sanitizeNavBarSlots(null))
+        assertEquals(listOf("discover", "local"), sanitizeNavBarSlots(null))
     }
 
     @Test
@@ -93,7 +92,7 @@ class AppTabsTest {
 
     @Test
     fun `Library skips a section pinned to its own button`() {
-        val slots = listOf("playlists", RADIO_PAGE_ID)
+        val slots = listOf("playlists", "local")
         // Even when it was the last one open: its button already opens it.
         val opened = pageForTab(AppTab.LIBRARY, allPages, lastLibrarySection = "playlists", slots = slots)
         assertTrue(opened in LIBRARY_PAGE_IDS && opened != "playlists")
