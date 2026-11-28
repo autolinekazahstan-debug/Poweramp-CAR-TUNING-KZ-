@@ -20,11 +20,12 @@ import javax.xml.parsers.DocumentBuilderFactory
 class StringResourcesTest {
 
     private val res = File("src/main/res")
-    private val folders = listOf("values-zh-rCN", "values-ja", "values-fr", "values-es", "values-tr", "values-de", "values-it")
+    private val folders = listOf("values-ru", "values-zh-rCN", "values-ja", "values-fr", "values-es", "values-tr", "values-de", "values-it")
 
     /** Plural categories each language actually uses (CLDR). */
     private val pluralForms = mapOf(
         "values" to setOf("one", "other"),
+        "values-ru" to setOf("one", "few", "many", "other"),
         "values-zh-rCN" to setOf("other"),
         "values-ja" to setOf("other"),
         "values-fr" to setOf("one", "many", "other"),
