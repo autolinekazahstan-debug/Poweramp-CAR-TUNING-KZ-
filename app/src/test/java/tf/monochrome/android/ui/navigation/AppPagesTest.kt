@@ -269,10 +269,10 @@ class AppPagesTest {
 
     @Test
     fun `a section moves among the sections only, past the tab pages`() {
-        val order = listOf("home", "local", "discover", RADIO_PAGE_ID, "playlists", "favorites", "downloads")
+        val order = listOf("home", "local", "discover", "playlists", "favorites", "downloads")
         // Local's next section is Playlists, two tab pages away in the full order.
         assertEquals(
-            listOf("home", "playlists", "discover", RADIO_PAGE_ID, "local", "favorites", "downloads"),
+            listOf("home", "playlists", "discover", "local", "favorites", "downloads"),
             moveLibrarySection(order, "local", +1),
         )
     }
