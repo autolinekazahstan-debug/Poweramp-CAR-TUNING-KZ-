@@ -48,6 +48,7 @@ object AppLanguage {
      * choose; they can still pick it here.
      */
     val OPTIONS: List<Option> = listOf(
+        Option("ru", "Русский"),
         Option("en", "English"),
         Option("zh-CN", "简体中文"),
         Option("ja", "日本語"),
