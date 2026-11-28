@@ -155,7 +155,7 @@ fun LocalLibraryTab(
     // Which category is open, or null for the index. Saved as the category's
     // own id rather than an ordinal so that reordering the enum cannot land a
     // restored session on a different list than it left.
-    var openCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
+    var openCategoryId by rememberSaveable { mutableStateOf<String?>(LibraryCategory.SONGS.id) }
     val openCategory = LibraryCategory.fromId(openCategoryId)
     val subTabScope = rememberCoroutineScope()
     // Back closes the open category before it closes the player page. Scoped
@@ -332,7 +332,7 @@ fun LocalLibraryTab(
             // The empty state used to be drawn *below* the pager, so a library
             // with nothing in it showed a half-height empty list with this
             // underneath it. It replaces the index outright instead.
-            EmptyLocalLibrary()
+            EmptyLocalLibrary(onChooseFolder = { folderPickerLauncher.launch(null) })
         } else {
 
         // The header. On the index it is the four actions, right-aligned, as
@@ -555,7 +555,7 @@ internal fun SortMenu(
  * an empty library showed a half-height empty list with this beneath it.
  */
 @Composable
-private fun EmptyLocalLibrary() {
+private fun EmptyLocalLibrary(onChooseFolder: () -> Unit) {
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -578,6 +578,12 @@ private fun EmptyLocalLibrary() {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
             )
+            Spacer(modifier = Modifier.height(20.dp))
+            OutlinedButton(onClick = onChooseFolder) {
+                Icon(Icons.Default.Folder, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.add_folder))
+            }
         }
     }
 }
