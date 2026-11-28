@@ -1,1 +1,2 @@
 This marker triggers the one-time import of Tryptify 1.9.51 and the CAR TUNING KZ rebrand on rebuild/tryptify-native-engine.
+Retry: use the installed SDK command-line tools without the removed legacy tools package.
