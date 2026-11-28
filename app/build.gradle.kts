@@ -340,6 +340,21 @@ androidComponents {
     }
 }
 
+
+// Russian is an additional first-class app language. The upstream translation
+// table has no Russian column, so generate a complete values-ru overlay before
+// locale-config generation and Android resource merging.
+val generateRussianUi = tasks.register<Exec>("generateRussianUi") {
+    workingDir(projectDir)
+    commandLine("python3", "l10n/translate_ru.py")
+}
+tasks.configureEach {
+    if (name == "preBuild" || name == "generateLocaleConfig" ||
+        (name.startsWith("process") && name.endsWith("Resources"))) {
+        dependsOn(generateRussianUi)
+    }
+}
+
 dependencies {
     // Compose
     implementation(platform(libs.compose.bom))
