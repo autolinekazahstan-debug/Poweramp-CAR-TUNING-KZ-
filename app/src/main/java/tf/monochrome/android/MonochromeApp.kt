@@ -35,6 +35,10 @@ import javax.inject.Inject
 @HiltAndroidApp
 class MonochromeApp : Application(), Configuration.Provider, SingletonImageLoader.Factory {
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(tf.monochrome.android.locale.AppLanguage.launchContext(base))
+    }
+
     companion object {
         /**
          * Resolved performance envelope for this process. Initialized at class-load
