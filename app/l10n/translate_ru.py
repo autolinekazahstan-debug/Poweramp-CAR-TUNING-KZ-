@@ -150,7 +150,7 @@ def main():
             def replace(m):
                 value=m.group(2)
                 if "$" in value or "\\" in value or "://" in value: return m.group(0)
-                return m.group(1)+translate_one(value)+m.group(3)
+                return m.group(1)+translate_one(value).replace("\\","\\\\").replace('"','\\"').replace("$","\\$")+m.group(3)
             updated=pattern.sub(replace,updated)
         if updated!=original:
             path.write_text(updated,encoding="utf-8"); changed+=1
