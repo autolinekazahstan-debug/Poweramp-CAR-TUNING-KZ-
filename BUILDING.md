@@ -49,4 +49,4 @@ app/build/outputs/apk/debug/app-debug.apk
 
 Workflow `.github/workflows/build-skin.yml` собирает debug APK при изменениях исходников в `main` или вручную через Actions → Build CAR TUNING KZ skin → Run workflow.
 
-Для автоматической сборки workflow временно скачивает официальный resources-only архив Build 978 из репозитория Poweramp API. Это архив ресурсов для компиляции темы, а не бинарник плеера. Для наиболее точной сборки под установленный Build 981 предпочтительно локально использовать оригинальный `Poweramp-build-981-uni.apk` как reference-файл.
+Для автоматической сборки workflow временно скачивает официальный resources-only архив Build 1037 из репозитория Poweramp API. Это архив ресурсов для компиляции темы, а не бинарник плеера. Для наиболее точной сборки под установленный Build 981 предпочтительно локально использовать оригинальный `Poweramp-build-981-uni.apk` как reference-файл.
