@@ -368,10 +368,12 @@ public final class MainActivity extends Activity {
             visualizer.setCaptureSize(Visualizer.getCaptureSizeRange()[1]);
             visualizer.setDataCaptureListener(new Visualizer.OnDataCaptureListener() {
                 @Override public void onWaveFormDataCapture(Visualizer v, byte[] data, int rate) {
-                    if (spectrumView != null && showingVisualizer) spectrumView.setWave(data);
+                    // Waveform capture is disabled; FFT data below drives the spectrum bars.
                 }
-                @Override public void onFftDataCapture(Visualizer v, byte[] data, int rate) {}
-            }, Visualizer.getMaxCaptureRate() / 2, true, false);
+                @Override public void onFftDataCapture(Visualizer v, byte[] data, int rate) {
+                    if (spectrumView != null && showingVisualizer) spectrumView.setFft(data);
+                }
+            }, Visualizer.getMaxCaptureRate() / 2, false, true);
             visualizer.setEnabled(true);
         } catch (Exception ignored) {}
     }
@@ -463,7 +465,7 @@ public final class MainActivity extends Activity {
         private byte[] waveform = new byte[0];
         private final android.graphics.Paint paint = new android.graphics.Paint(3);
         SpectrumView(Activity context) { super(context); setLayerType(View.LAYER_TYPE_SOFTWARE, null); }
-        void setWave(byte[] data) { waveform = data.clone(); postInvalidate(); }
+        void setFft(byte[] data) { waveform = data.clone(); postInvalidate(); }
         @Override protected void onDraw(android.graphics.Canvas canvas) {
             super.onDraw(canvas);
             float w = getWidth(), h = getHeight();
@@ -474,8 +476,12 @@ public final class MainActivity extends Activity {
             for (int i = 0; i < bars; i++) {
                 float amplitude = 0.08f;
                 if (waveform.length > 0) {
-                    int idx = i * waveform.length / bars;
-                    amplitude = Math.abs((waveform[idx] & 0xFF) - 128) / 128f;
+                    int bins = Math.max(1, waveform.length / 2 - 1);
+                    int bin = Math.min(bins, Math.max(1, (int)(Math.pow((i + 1) / (double)bars, 2.0) * bins)));
+                    int idx = 2 * bin;
+                    float re = waveform[idx];
+                    float im = waveform[idx + 1];
+                    amplitude = Math.min(1f, (float)Math.sqrt(re * re + im * im) / 180f);
                 }
                 float bh = Math.max(dp(5), amplitude * h * 0.88f);
                 float left = i * (bw + gap);
