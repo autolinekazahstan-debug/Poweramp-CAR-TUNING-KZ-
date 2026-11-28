@@ -12,7 +12,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -76,7 +75,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.takeOrElse
-import androidx.compose.ui.platform.LocalConfiguration
 import kotlinx.coroutines.delay
 import tf.monochrome.android.domain.model.Track
 import tf.monochrome.android.domain.model.VisualizerEngineStatus
@@ -364,10 +362,6 @@ private fun VisualizerHero(
     // (a tap just before the deadline used to give a near-zero window).
     var showOverlay by remember { mutableStateOf(true) }
     var overlayInteraction by remember { mutableIntStateOf(0) }
-    // Landscape car displays keep a dedicated preset-browser shortcut visible.
-    // The regular overlay still auto-hides to preserve the visualizer surface.
-    val configuration = LocalConfiguration.current
-    val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
     LaunchedEffect(overlayInteraction) {
         showOverlay = true
         delay(2000)
@@ -448,25 +442,6 @@ private fun VisualizerHero(
                         isFavorite = isPresetFavorite,
                         onToggleFavorite = onTogglePresetFavorite,
                         modifier = Modifier.align(Alignment.BottomCenter),
-                    )
-                }
-            }
-
-            // In landscape the normal overlay hides after two seconds. Keep
-            // preset selection reachable with one fixed, high-contrast button.
-            if (isLandscape) {
-                IconButton(
-                    onClick = onOpenPresetBrowser,
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(16.dp)
-                        .background(Brush.linearGradient(listOf(Color(0xFF3A1010), Color(0xFF090909))), CircleShape)
-                        .border(1.dp, Color(0xFFFFC857), CircleShape),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.LibraryMusic,
-                        contentDescription = stringResource(R.string.visualizer_presets),
-                        tint = Color(0xFFFFC857),
                     )
                 }
             }
@@ -782,9 +757,6 @@ private fun HeroCoverArt(
     // Which picture the spectrum button puts on the art: the FFT envelope, or
     // Wave Candy's scope. Saveable so a rotation keeps it.
     var waveCandy by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    val heroIsLandscape = LocalConfiguration.current.let {
-        it.screenWidthDp > it.screenHeightDp
-    }
     // Wave Candy's two channels apart, or summed into one line.
     // The kick: Wave Candy's lines swell on it. The cover itself stays still;
     // it used to punch in on every kick, and a cover bouncing to the bass
@@ -988,25 +960,6 @@ private fun HeroCoverArt(
                     contentDescription = stringResource(R.string.action_open_visualizer),
                     enabled = interactive,
                     onClick = { onEnterVisualizer(); showControls() },
-                )
-            }
-        }
-
-        // The album-art overlay auto-hides quickly. On a landscape car display,
-        // keep the visual-effects entry point available at all times.
-        if (heroIsLandscape && onEnterVisualizer != null && !displaceVisualizerEntry) {
-            IconButton(
-                onClick = onEnterVisualizer,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(10.dp)
-                    .background(Brush.linearGradient(listOf(Color(0xFF3A1010), Color(0xFF090909))), CircleShape)
-                    .border(1.5.dp, Color(0xFFFFC857), CircleShape),
-            ) {
-                Icon(
-                    imageVector = Icons.Default.GraphicEq,
-                    contentDescription = stringResource(R.string.action_open_visualizer),
-                    tint = Color(0xFFFFC857),
                 )
             }
         }

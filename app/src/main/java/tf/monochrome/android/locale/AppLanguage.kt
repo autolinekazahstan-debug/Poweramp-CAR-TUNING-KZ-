@@ -47,11 +47,26 @@ object AppLanguage {
      * zh-TW does not match it and gets English rather than a script they did not
      * choose; they can still pick it here.
      */
-    val OPTIONS: List<Option> = listOf(Option("ru", "Русский"))
+    val OPTIONS: List<Option> = listOf(
+        Option("en", "English"),
+        Option("zh-CN", "简体中文"),
+        Option("ja", "日本語"),
+        Option("fr", "Français"),
+        Option("es", "Español"),
+        Option("tr", "Türkçe"),
+        Option("de", "Deutsch"),
+        Option("it", "Italiano"),
+    )
 
     /** The tag in effect: one of [OPTIONS]' tags, or "" for the phone's language. */
-    fun current(context: Context): String = "ru"
-
+    fun current(context: Context): String {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val locales = context.getSystemService(LocaleManager::class.java)?.applicationLocales
+            if (locales == null || locales.isEmpty) return ""
+            return matchOption(locales[0].toLanguageTag())
+        }
+        return matchOption(prefs(context).getString(KEY, "") ?: "")
+    }
 
     /**
      * Switches the app to [tag] ("" for the phone's language).
@@ -60,12 +75,14 @@ object AppLanguage {
      * activity has to be recreated, which this does when [context] is one.
      */
     fun set(context: Context, tag: String) {
-        prefs(context).edit().putString(KEY, "ru").apply()
+        val clean = matchOption(tag)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.getSystemService(LocaleManager::class.java)?.applicationLocales = LocaleList.forLanguageTags("ru")
-        } else {
-            (context as? android.app.Activity)?.recreate()
+            context.getSystemService(LocaleManager::class.java)?.applicationLocales =
+                if (clean.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(clean)
+            return
         }
+        prefs(context).edit().putString(KEY, clean).apply()
+        (context as? android.app.Activity)?.recreate()
     }
 
     /**
@@ -77,7 +94,10 @@ object AppLanguage {
      * a German screen writes "1,5 dB" rather than mixing conventions.
      */
     fun wrap(base: Context): Context {
-        val locale = Locale.forLanguageTag("ru")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base
+        val tag = prefs(base).getString(KEY, "") ?: ""
+        if (tag.isEmpty()) return base
+        val locale = Locale.forLanguageTag(tag)
         Locale.setDefault(locale)
         val config = Configuration(base.resources.configuration)
         config.setLocales(LocaleList(locale))
@@ -94,8 +114,19 @@ object AppLanguage {
      * Simplified translation.
      */
     fun matchOption(tag: String): String {
-        return "ru"
+        if (tag.isBlank()) return ""
+        OPTIONS.firstOrNull { it.tag.equals(tag, ignoreCase = true) }?.let { return it.tag }
+        val locale = Locale.forLanguageTag(tag)
+        val language = locale.language
+        if (language == "zh") {
+            val traditional = locale.script.equals("Hant", ignoreCase = true) ||
+                (locale.script.isEmpty() && locale.country.uppercase() in TRADITIONAL_REGIONS)
+            return if (traditional) "" else "zh-CN"
+        }
+        return OPTIONS.firstOrNull { Locale.forLanguageTag(it.tag).language == language }?.tag ?: ""
     }
+
+    private val TRADITIONAL_REGIONS = setOf("TW", "HK", "MO")
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

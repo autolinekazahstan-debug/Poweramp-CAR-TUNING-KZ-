@@ -850,6 +850,14 @@ fun MonochromeNavHost(initialRoute: String? = null) {
                                         playerViewModel = playerViewModel,
                                         onSelectPage = { id -> selectPageWith(id, false) },
                                     )
+                                // Its own branch rather than a Library section:
+                                // the globe is full-bleed and brings its own top
+                                // bar and gestures, and LibraryScreen wraps its
+                                // sections in chrome the globe does not want.
+                                RADIO_PAGE_ID ->
+                                    tf.monochrome.android.ui.discover.WorldRadioScreen(
+                                        playerViewModel = playerViewModel,
+                                    )
                                 SEARCH_PAGE_ID -> {
                                     SearchScreen(
                                         navController = navController,

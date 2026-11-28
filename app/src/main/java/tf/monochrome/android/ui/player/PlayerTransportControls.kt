@@ -3,7 +3,6 @@ package tf.monochrome.android.ui.player
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -15,7 +14,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -72,20 +70,17 @@ fun PlayerTransportControls(
     isBuffering: Boolean = false,
 ) {
     val glass = LocalPlayerGlass.current
-    // Keep the central play disc tied to the album palette, but make the
-    // skip controls use a stable gold brand accent so they remain visible
-    // over both dark and bright album artwork.
+    // Button glass tint: a custom colour chosen in the Studio, or the album
+    // accent when none is set (tintColor == 0).
     val tint = if (glass.tintColor != 0) Color(glass.tintColor) else accent
-    val skipTint = if (glass.tintColor != 0) Color(glass.tintColor) else Color(0xFFFFC857)
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TransportIcon(
-            painterResource(R.drawable.ic_glass_skip_previous_chevron), stringResource(R.string.action_previous), skipTint, onPrevious,
+            painterResource(R.drawable.ic_glass_skip_previous_chevron), stringResource(R.string.action_previous), tint, onPrevious,
             size = PlayerDesignTokens.SkipIconSize,
-            brandedBackplate = true,
         )
 
         val interactionSource = remember { MutableInteractionSource() }
@@ -196,9 +191,8 @@ fun PlayerTransportControls(
         }
 
         TransportIcon(
-            painterResource(R.drawable.ic_glass_skip_next_chevron), stringResource(R.string.action_next), skipTint, onNext,
+            painterResource(R.drawable.ic_glass_skip_next_chevron), stringResource(R.string.action_next), tint, onNext,
             size = PlayerDesignTokens.SkipIconSize,
-            brandedBackplate = true,
         )
     }
 }
@@ -515,7 +509,6 @@ internal fun TransportIcon(
     tint: Color,
     onClick: () -> Unit,
     size: Dp = PlayerDesignTokens.TransportIconSize,
-    brandedBackplate: Boolean = false,
 ) {
     val glass = LocalPlayerGlass.current
     // Press-bulge: swell the glass glyph while it's held,
@@ -583,32 +576,13 @@ internal fun TransportIcon(
                     },
             )
         }
-        if (brandedBackplate) {
-            Box(
-                modifier = Modifier
-                    .size(size + 12.dp)
-                    .background(Brush.linearGradient(listOf(Color(0xFF3A1010), Color(0xFF090909))), CircleShape)
-                    .border(1.5.dp, Color(0xFFFFC857), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painter,
-                    contentDescription = description,
-                    modifier = Modifier
-                        .requiredSize(size)
-                        .playerGlass(tint = tint, bulgeAmount = { bulge }),
-                    tint = tint,
-                )
-            }
-        } else {
-            Icon(
-                painter = painter,
-                contentDescription = description,
-                modifier = Modifier
-                    .requiredSize(size)
-                    .playerGlass(tint = tint, bulgeAmount = { bulge }),
-                tint = tint,
-            )
-        }
+        Icon(
+            painter = painter,
+            contentDescription = description,
+            modifier = Modifier
+                .requiredSize(size)
+                .playerGlass(tint = tint, bulgeAmount = { bulge }),
+            tint = tint,
+        )
     }
 }

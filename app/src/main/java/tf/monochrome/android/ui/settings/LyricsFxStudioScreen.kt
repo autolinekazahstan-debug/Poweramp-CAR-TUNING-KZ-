@@ -1954,7 +1954,7 @@ private fun previewBackground(accent: Color): Brush =
 private val UiPanelsPreviewHeight = 312.dp
 
 /** The nav bar as it ships: Home, the two default middle pages, Library. */
-private val PreviewTabs = listOf(AppTab.HOME, AppTab.DISCOVER, AppTab.LIBRARY)
+private val PreviewTabs = listOf(AppTab.HOME, AppTab.DISCOVER, AppTab.RADIO, AppTab.LIBRARY)
 
 /**
  * The UI panels preview: a small screen of the app, put together the way the

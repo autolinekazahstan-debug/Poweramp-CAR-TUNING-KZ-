@@ -195,7 +195,7 @@ import androidx.compose.ui.res.pluralStringResource
 //
 // The labels here are ids — English, stable, what the search index and the dev
 // editor key on. What a chip says comes from [settingsTabLabelRes].
-private val settingsTabs = listOf("Appearance", "Fonts", "Theme Store", "Visual Studio", "Audio", "Equalizer", "Library", "Downloads", "Connections", "System", "About")
+private val settingsTabs = listOf("Appearance", "Fonts", "Theme Store", "Visual Studio", "Audio", "Equalizer", "Library", "Downloads", "Connections", "Radio", "System", "About")
 
 private val settingsTabLabels: Map<String, Int> = mapOf(
     "Appearance" to R.string.settings_tab_appearance,
@@ -207,6 +207,7 @@ private val settingsTabLabels: Map<String, Int> = mapOf(
     "Library" to R.string.settings_tab_library,
     "Downloads" to R.string.settings_tab_downloads,
     "Connections" to R.string.settings_tab_connections,
+    "Radio" to R.string.settings_tab_radio,
     "System" to R.string.settings_tab_system,
     "About" to R.string.settings_tab_about,
 )
@@ -490,6 +491,7 @@ fun SettingsScreen(
                             "Library" -> LibrarySettingsTab(viewModel)
                             "Downloads" -> DownloadsTab(viewModel)
                             "Connections" -> ConnectionsTab(viewModel)
+                            "Radio" -> tf.monochrome.android.ui.settings.radio.RadioSettingsTab()
                             "System" -> SystemTab(viewModel, navController)
                             "About" -> AboutTab(viewModel)
                         }
@@ -690,6 +692,46 @@ private fun EqualizerTab(
 // They are one page now, in reading order from the app-wide look down to the
 // individual surfaces. The one group that genuinely belonged elsewhere,
 // Playback, moved to Audio.
+/**
+ * The app's display language: the phone's, or one of the translations, each
+ * listed by its own name. Applying it recreates the activity, so the choice
+ * shows at once; see [tf.monochrome.android.locale.AppLanguage].
+ */
+@Composable
+private fun LanguageSetting() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val current = remember { tf.monochrome.android.locale.AppLanguage.current(context) }
+    var open by remember { mutableStateOf(false) }
+    val options = tf.monochrome.android.locale.AppLanguage.OPTIONS
+    val followPhone = androidx.compose.ui.res.stringResource(tf.monochrome.android.R.string.settings_language_follow_phone)
+    SettingsGroupHeader(androidx.compose.ui.res.stringResource(tf.monochrome.android.R.string.settings_language))
+    Box(Modifier.settingsAnchor(stringResource(R.string.settings_language_title))) {
+        SettingItem(
+            title = androidx.compose.ui.res.stringResource(tf.monochrome.android.R.string.settings_language_title),
+            subtitle = options.firstOrNull { it.tag == current }?.nativeName ?: followPhone,
+            onClick = { open = true },
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(followPhone) },
+                onClick = {
+                    open = false
+                    tf.monochrome.android.locale.AppLanguage.set(context.findActivityOrSelf(), "")
+                },
+            )
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option.nativeName) },
+                    onClick = {
+                        open = false
+                        tf.monochrome.android.locale.AppLanguage.set(context.findActivityOrSelf(), option.tag)
+                    },
+                )
+            }
+        }
+    }
+}
+
 /** The activity behind a Compose context, which may be wrapped; the context itself if there is none. */
 private tailrec fun android.content.Context.findActivityOrSelf(): android.content.Context = when (this) {
     is android.app.Activity -> this
@@ -755,6 +797,7 @@ private fun AppearanceControls(viewModel: SettingsViewModel, onOpenFonts: () -> 
 
     val context = LocalContext.current
 
+        LanguageSetting()
 
         SettingsGroupHeader(stringResource(R.string.settings_theme))
         SettingItem(title = stringResource(R.string.settings_color_theme), subtitle = themeDisplayNames[themeName] ?: themeName, onClick = { showThemeDropdown = true })
@@ -3794,7 +3837,7 @@ private fun LibrarySettingsTab(viewModel: SettingsViewModel) {
         )
         // The two buttons between Home and Library. Each slot is a menu of the
         // pages that can go there, in the order Settings lists them: Discover,
-        // The local music library and the other Library sections.
+        // World radio, then the Library sections as the switcher orders them.
         val navBarSlots by viewModel.navBarSlots.collectAsStateWithLifecycle()
         val navChoices = tf.monochrome.android.ui.navigation.NAV_BAR_CHOICES
             .sortedBy { id -> pageOrder.indexOf(id).let { if (it < 0) Int.MAX_VALUE else it } }
@@ -3812,6 +3855,7 @@ private fun LibrarySettingsTab(viewModel: SettingsViewModel) {
         }
         listOf(
             tf.monochrome.android.ui.navigation.Screen.Discover.route,
+            tf.monochrome.android.ui.navigation.RADIO_PAGE_ID,
         ).forEach { pageId ->
             PageOrderRow(
                 title = tf.monochrome.android.ui.navigation.pageTitle(pageId),

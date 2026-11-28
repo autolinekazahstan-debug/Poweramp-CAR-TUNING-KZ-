@@ -43,19 +43,10 @@ class FolderRootFilterTest {
     }
 
     @Test
-    fun `adding USB folder keeps phone music visible`() {
-        val roots = setOf("/storage/ABCD-1234/FLAC")
+    fun `any of several roots matches`() {
+        val roots = setOf("/storage/emulated/0/Music", "/storage/ABCD-1234/FLAC")
         assertTrue(MediaStoreSource.isUnderRoots("/storage/ABCD-1234/FLAC/x.flac", roots))
-        assertTrue(MediaStoreSource.isUnderRoots("/storage/emulated/0/Download/x.mp3", roots))
-        assertFalse(MediaStoreSource.isUnderRoots("/storage/EFGH-5678/Other/x.mp3", roots))
-    }
-
-    @Test
-    fun `any of several removable roots matches`() {
-        val roots = setOf("/storage/ABCD-1234/FLAC", "/storage/EFGH-5678/Music")
-        assertTrue(MediaStoreSource.isUnderRoots("/storage/ABCD-1234/FLAC/x.flac", roots))
-        assertTrue(MediaStoreSource.isUnderRoots("/storage/EFGH-5678/Music/x.mp3", roots))
-        assertFalse(MediaStoreSource.isUnderRoots("/storage/EFGH-5678/Download/x.mp3", roots))
+        assertFalse(MediaStoreSource.isUnderRoots("/storage/emulated/0/Download/x.flac", roots))
     }
 
     @Test
