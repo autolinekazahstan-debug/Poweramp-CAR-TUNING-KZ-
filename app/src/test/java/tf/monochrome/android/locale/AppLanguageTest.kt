@@ -80,6 +80,7 @@ class AppLanguageTest {
         // Endonyms: somebody stuck in a language they cannot read still finds
         // their own in the list.
         val names = AppLanguage.OPTIONS.associate { it.tag to it.nativeName }
+        assertEquals("Русский", names["ru"])
         assertEquals("简体中文", names["zh-CN"])
         assertEquals("日本語", names["ja"])
         assertEquals("Türkçe", names["tr"])
