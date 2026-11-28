@@ -16,7 +16,6 @@ import tf.monochrome.android.R
 internal enum class AppTab(@StringRes val label: Int, @DrawableRes val glyph: Int, val pageId: String?) {
     HOME(R.string.tab_home, R.drawable.ic_glass_tab_home, null),
     DISCOVER(R.string.tab_discover, R.drawable.ic_glass_tab_discover, Screen.Discover.route),
-    RADIO(R.string.tab_radio, R.drawable.ic_glass_tab_radio, RADIO_PAGE_ID),
     PLAYLISTS(R.string.page_playlists, R.drawable.ic_glass_tab_playlists, "playlists"),
     LOCAL(R.string.page_local, R.drawable.ic_glass_tab_local, "local"),
     SUBSONIC(R.string.page_subsonic, R.drawable.ic_glass_tab_server, SUBSONIC_PAGE_ID),
@@ -34,10 +33,10 @@ internal enum class AppTab(@StringRes val label: Int, @DrawableRes val glyph: In
 
 /** The pages that can take one of the nav bar's two middle buttons. */
 internal val NAV_BAR_CHOICES: List<String> =
-    listOf(Screen.Discover.route, RADIO_PAGE_ID) + LIBRARY_PAGE_IDS
+    listOf(Screen.Discover.route, "local") + LIBRARY_PAGE_IDS
 
 /** What the bar held before it could be changed, and holds until it is. */
-internal val DEFAULT_NAV_BAR_SLOTS: List<String> = listOf(Screen.Discover.route, RADIO_PAGE_ID)
+internal val DEFAULT_NAV_BAR_SLOTS: List<String> = listOf(Screen.Discover.route, "local")
 
 /**
  * The stored choice, made safe to draw: two different pages the bar can hold.
