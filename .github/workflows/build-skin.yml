@@ -1,4 +1,4 @@
-name: Build CAR TUNING KZ skin
+name: Build CAR TUNING KZ Player
 
 on:
   workflow_dispatch:
@@ -32,9 +32,6 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      # The legacy Android SDK package "tools" was removed from Google's
-      # repository. Install only platform-tools here; install the required
-      # platform and build-tools explicitly in the next step.
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -43,18 +40,12 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Download official Poweramp resource reference
-        run: |
-          curl --fail --location --retry 3 \
-            https://raw.githubusercontent.com/maxmpz/powerampapi/master/Poweramp-build-1037-resources.zip \
-            --output Poweramp-build-1037-resources.zip
-
-      - name: Build skin APK
+      - name: Build standalone player APK
         run: gradle :app:assembleDebug
 
-      - name: Upload debug APK
+      - name: Upload player APK
         uses: actions/upload-artifact@v4
         with:
-          name: CAR-TUNING-KZ-skin-debug
+          name: CAR-TUNING-KZ-PLAYER-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
