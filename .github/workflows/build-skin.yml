@@ -6,6 +6,7 @@ on:
     branches: [main, rebuild/ffmpeg-dsp-foundation, rebuild/tryptify-native-engine]
     paths:
       - "app/**"
+      - "gradle/**"
       - "*.gradle"
       - "settings.gradle"
       - "gradle.properties"
