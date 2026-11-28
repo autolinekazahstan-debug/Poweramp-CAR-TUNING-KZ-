@@ -350,7 +350,7 @@ val generateRussianUi = tasks.register<Exec>("generateRussianUi") {
 }
 tasks.configureEach {
     if (name == "preBuild" || name == "generateLocaleConfig" ||
-        ((name.startsWith("process") && name.endsWith("Resources")) ||
+        (name.startsWith("process") && name.endsWith("Resources")) ||
         (name.startsWith("compile") && name.endsWith("Kotlin"))) {
         dependsOn(generateRussianUi)
     }
