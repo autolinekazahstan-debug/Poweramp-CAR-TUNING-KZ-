@@ -1,22 +1,297 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Spotify playlist imports run as a dataSync foreground service so the
+         match pipeline survives leaving the screen (one catalog search per
+         track; big playlists take minutes). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Trypt Mania's chart generation runs as mediaProcessing on Android 15+. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28"
+        tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <!-- Sidecar JPG / PNG covers next to local audio files. Without this, the
+         app can read the indexed audio FLAC via READ_MEDIA_AUDIO but cannot
+         even stat() the cover image sitting next to it. With it granted
+         File.exists()/read works on MediaStore-indexed images. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <!-- Atmos music videos. An .mp4 with a video stream is filed by MediaStore
+         in the *video* table, not audio, so without this the library scanner's
+         query on MediaStore.Video returns nothing and E-AC-3/Atmos videos stay
+         invisible. Only files with an E-AC-3 audio track are actually imported
+         (see MediaStoreSource.queryEac3Video). -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+
+    <!-- Bit-perfect / hi-res output. MODIFY_AUDIO_SETTINGS lets us route around
+         the system mixer (request specific sample rates, disable effects on the
+         AudioTrack) so a 24/96 FLAC reaches the DAC without being downsampled
+         to the device's mix rate. Granted at install time on every Android
+         version. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <!-- Debug screen recorder (Settings > Spatial Audio). RECORD_AUDIO is
+         needed by AudioPlaybackCapture to record the app's OWN media output
+         digitally in stereo — no microphone is ever opened; requested at
+         runtime only when the user starts a debug recording. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+
+    <!-- USB host mode — required to enumerate and route to USB Audio Class
+         DACs. Marked not-required so the app still installs on tablets / TVs
+         that lack a USB host port; UsbAudioRouter no-ops on those. -->
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+
     <application
-        android:allowBackup="false"
-        android:icon="@drawable/ic_car_tuning"
+        android:name=".MonochromeApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@drawable/ic_car_tuning_kz"
         android:label="@string/app_name"
-        android:theme="@style/AppTheme">
+        android:roundIcon="@drawable/ic_car_tuning_kz"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Monochrome"
+        android:usesCleartextTraffic="true"
+        tools:targetApi="36">
+
+        <!-- Backs the per-track 'Share file' action: a FileProvider grants
+             time-limited content:// URIs for downloaded FLACs and Qobuz
+             stream cache files so other apps (Messages, Drive, etc.)
+             can read them through the share sheet. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
         <activity
-            android:name="kz.cartuning.player.MainActivity"
-            android:exported="true">
+            android:name=".ui.main.MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Monochrome.Splash"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode|density|navigation">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- Supabase OAuth2 callback deep-link -->
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="kz.cartuning.player"
+                    android:host="login-callback" />
+            </intent-filter>
+
+            <!-- Last.fm auth callback deep-link. Last.fm's own handshake is not
+                 OAuth2 but has the same shape: consent in a browser, redirect
+                 back with a single-use token, exchange it for a session key. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="tryptify"
+                    android:host="lastfm-callback" />
+            </intent-filter>
+
+            <!-- Listening party invites: https://tryptify.com/party/<code> (or a
+                 translated page's /de/party/<code>), and an older app's
+                 https://<rooms server>/<secret>/party/<code>, whose host is the
+                 built-in rooms server's (build.gradle.kts). Each host's
+                 /.well-known/assetlinks.json lets Android open the links here
+                 without asking. Only the code is taken (PartyInvites), and
+                 joined on this phone's own rooms server. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="tryptify.com"
+                    android:pathPattern="/party/.*" />
+                <data android:host="www.tryptify.com" />
+                <data android:host="${partyLinkHost}" />
+                <data android:pathPattern="/.*/party/.*" />
+            </intent-filter>
+
+            <!-- Songs and albums shared from TrypT-hifi:
+                 https://tryptify.com/listen/<source>/album/<id>[/track/<id>],
+                 and YouTube and SoundCloud songs shared from this app:
+                 https://tryptify.com/listen/<youtube|soundcloud>/track/<id>.
+                 tryptify.com's assetlinks.json covers every path, so these
+                 open here without asking too. Played at once (SharedLinks,
+                 PlayerViewModel.playSharedLink). Its own filter: <data> in
+                 one filter combine, and the party's hosts must not take
+                 /listen/ paths. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="https"
+                    android:host="tryptify.com"
+                    android:pathPrefix="/listen/" />
+                <data android:host="www.tryptify.com" />
+            </intent-filter>
+
+            <!-- "Open with": an audio file from a file manager, a chat or
+                 Downloads. Not BROWSABLE, so a web page cannot start it.
+                 OpenedAudio checks every request before anything is read. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/ogg" />
+                <data android:mimeType="application/x-ogg" />
+                <data android:mimeType="application/flac" />
+                <data android:mimeType="application/x-flac" />
+            </intent-filter>
         </activity>
+
+        <!-- Media Playback Service -->
+        <service
+            android:name=".player.PlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+
+        <!-- Hardware / Bluetooth media button forwarding. Media3 builds a
+             legacy MediaSessionCompat under the hood for framework compat and
+             logs "Couldn't find a unique registered media button receiver" on
+             every MediaSession init without this declaration. The receiver is
+             an empty re-export; the intent is routed to the MediaSessionService
+             automatically. -->
+        <receiver
+            android:name="androidx.media.session.MediaButtonReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Spotify playlist import — persistent progress notification until
+             the whole playlist is matched. -->
+        <!-- Keeps the phone at a listening party while the app is in the
+             background, playing or not (PartyService). -->
+        <service
+            android:name=".party.PartyService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <service
+            android:name=".data.import_.SpotifyImportForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Debug screen recorder: native-resolution/fps capture with the
+             app's own stereo media audio (AudioPlaybackCapture). -->
+        <service
+            android:name=".debug.DebugScreenRecordService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
+        <!-- Android Auto Media Browser Service -->
+        <service
+            android:name=".auto.MonochromeMediaBrowserService"
+            android:exported="true"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+            </intent-filter>
+        </service>
+
+        <!-- Android Auto metadata -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+
+        <!-- Glance widget: one widget, offered in three sizes in the picker -->
+        <receiver
+            android:name=".widget.NowPlayingSmallWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_label_small"
+            android:permission="android.permission.BIND_APPWIDGET">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/now_playing_widget_small_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.NowPlayingWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_label_medium"
+            android:permission="android.permission.BIND_APPWIDGET">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/now_playing_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.NowPlayingLargeWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_label_large"
+            android:permission="android.permission.BIND_APPWIDGET">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/now_playing_widget_large_info" />
+        </receiver>
+
+        <!-- WorkManager initializer for Hilt -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
+        <!-- DownloadWorker promotes itself to the foreground for the duration of
+             a transfer. WorkManager hosts that through its own service, which the
+             library manifest declares with no foregroundServiceType — so calling
+             startForeground with dataSync throws "0x1 is not a subset of
+             0x0" and takes the whole process down. Merging the type in here is
+             the supported way to grant it. StepManiaGenerationWorker does the
+             same with mediaProcessing on Android 15+, so it is merged in too. -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync|mediaProcessing"
+            tools:node="merge" />
     </application>
 </manifest>

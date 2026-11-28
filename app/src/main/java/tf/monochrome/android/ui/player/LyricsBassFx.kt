@@ -1,0 +1,277 @@
+package tf.monochrome.android.ui.player
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.dp
+import tf.monochrome.android.audio.eq.LinkBandAnalysis
+import tf.monochrome.android.audio.eq.SpectrumAnalyzerTap
+import tf.monochrome.android.domain.model.BandRange
+import tf.monochrome.android.domain.model.LinkShape
+import tf.monochrome.android.domain.model.LyricsFxSettings
+import kotlin.math.exp
+import kotlin.math.hypot
+import kotlin.math.sqrt
+
+/**
+ * The shared FFT tap, provided by the player screen so lyric composables deep
+ * in the tree can drive audio-reactive effects. Null (the default) disables
+ * the bass path entirely — previews and tests never touch the audio engine.
+ */
+val LocalLyricsSpectrum = compositionLocalOf<SpectrumAnalyzerTap?> { null }
+
+/**
+ * Screen-position registry for the active lyric line. [bassBeat] reports the
+ * line's root-coordinate bounds here; the full-screen, UNCLIPPED [LyricsFxLayer]
+ * reads them to bloom a soft album-accent glow behind the line. Because the FX
+ * draws on a layer with no clipping ancestor, the glow can never be cut by any
+ * canvas/container — it only ever runs off the physical screen edge.
+ */
+class LyricGlyphAnchors {
+    var lineCenter by mutableStateOf<Offset?>(null)
+    var lineHalf by mutableStateOf(Size.Zero)
+    fun reset() {
+        lineCenter = null
+        lineHalf = Size.Zero
+    }
+}
+
+val LocalLyricGlyphAnchors = compositionLocalOf<LyricGlyphAnchors?> { null }
+
+/** Shared bass pulse so the line pump and the full-screen glow use one analyzer stake and breathe together. */
+val LocalBeatPulse = compositionLocalOf<State<Float>?> { null }
+
+/** The kick and the bass's fundamentals: what the beat engine listens to. */
+private const val BASS_LO_HZ = 40f
+private const val BASS_HI_HZ = 110f
+
+/** Anything quieter than this (dBFS) is silence: the music links' own quiet limit. */
+private const val BASS_QUIET_DB = LinkShape.DEFAULT_QUIET_DB
+
+private const val SPRING_STIFFNESS = 300f
+
+/**
+ * Per-frame bass pulse in 0..~1.6 (>1 on overshoot): the beat engine. It
+ * listens as the music links do, never to the display's spectrum: the energy
+ * of 40–110 Hz alone, from the links' own short-window analysis
+ * ([SpectrumAnalyzerTap.linkPower], [LinkBandAnalysis.bandDb]), and the kick
+ * read off it by the links' own detector ([BandRange]: an adaptive floor and
+ * ceiling, silence-proof, restarting after a pause). Then the Studio's attack
+ * and release, and an underdamped spring for the bounce.
+ *
+ * It used to average the display spectrum's bass bins: tilted, re-centred each
+ * frame on the mids (so the kick read lower when the vocals rose), smoothed
+ * over a fifth of a second and taken over an 8K window, with a floor of its own
+ * that silence dragged down, so after every pause it swelled and stuck. It
+ * also ran the display's big FFT just for this.
+ *
+ * Read from draw/layer lambdas only, so the pulse never causes recomposition.
+ * Holds a stake on the links' analysis while the screen is started.
+ */
+@Composable
+internal fun rememberBassPulse(): State<Float> =
+    rememberBassPulse(LocalLyricsSpectrum.current, LocalLyricsFx.current)
+
+@Composable
+internal fun rememberBassPulse(tap: SpectrumAnalyzerTap?, fx: LyricsFxSettings): State<Float> {
+    val pulse = remember { mutableFloatStateOf(0f) }
+    // Bail before the analyzer stake and the per-frame loop, not after: with
+    // animations off there is no pulse to draw, so there is no reason to keep
+    // the analysis alive or to wake on every frame.
+    if (tf.monochrome.android.ui.theme.reduceMotion()) return pulse
+    if (tap == null) return pulse
+
+    // Held while the screen is started, not merely composed: in the
+    // background, or with the phone locked, nothing is reading the pulse.
+    androidx.lifecycle.compose.LifecycleStartEffect(tap) {
+        tap.acquireLinks()
+        LyricsDebug.log("beat engine listening (links' analysis staked)")
+        onStopOrDispose {
+            tap.releaseLinks()
+            LyricsDebug.log("beat engine stopped (links' analysis released)")
+        }
+    }
+    LaunchedEffect(tap, fx.attackMs, fx.releaseMs, fx.bounce) {
+        val attackSec = (fx.attackMs / 1000f).coerceAtLeast(0.001f)
+        val releaseSec = (fx.releaseMs / 1000f).coerceAtLeast(0.01f)
+        val springDamping = 2f * fx.springDampingRatio * sqrt(SPRING_STIFFNESS)
+        val kick = BandRange()
+        var env = 0f
+        var pos = 0f
+        var vel = 0f
+        var lastNanos = -1L
+        while (true) {
+            withFrameNanos { now ->
+                val dt = if (lastNanos < 0) 0.016f
+                else ((now - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.05f)
+                lastNanos = now
+                val spectrum = tap.linkPower.value
+                val db = LinkBandAnalysis.bandDb(spectrum.power, spectrum.sampleRate, BASS_LO_HZ, BASS_HI_HZ)
+                val raw = kick.step(db, BASS_QUIET_DB, dt)
+                val coef = if (raw > env) 1f - exp(-dt / attackSec) else 1f - exp(-dt / releaseSec)
+                env += (raw - env) * coef
+                vel += ((env - pos) * SPRING_STIFFNESS - vel * springDamping) * dt
+                pos += vel * dt
+                pulse.floatValue = pos.coerceIn(0f, 1.6f)
+            }
+        }
+    }
+    return pulse
+}
+
+/**
+ * Line-level part of the beat FX: the element pumps with the bass (scale).
+ * It also reports the line's root-coordinate bounds into [anchors] so
+ * [LyricsFxLayer] can bloom a glow behind the whole line. Nothing is drawn
+ * inside this element, so nothing here can be clipped.
+ */
+internal fun Modifier.bassBeat(
+    pulse: State<Float>,
+    fx: LyricsFxSettings,
+    anchors: LyricGlyphAnchors?,
+    live: VisualLinkLive = VisualLinkLive.None,
+): Modifier {
+    if (fx.bassReact <= 0.01f) return this
+    var mod = this.graphicsLayer {
+        val p = pulse.value * fx.bassReact
+        val s = 1f + live.lyrics(fx).pumpAmount * p
+        scaleX = s
+        scaleY = s
+    }
+    if (anchors != null) {
+        mod = mod.onGloballyPositioned { coords ->
+            anchors.lineCenter = coords.boundsInRoot().center
+            anchors.lineHalf = Size(coords.size.width / 2f, coords.size.height / 2f)
+        }
+    }
+    return mod
+}
+
+/**
+ * Full-screen glow layer: one soft album-accent bloom behind the whole active
+ * line, breathing with the bass. Lives on a layer with no clipping ancestor, so
+ * the light can never be cut by a canvas. Draw-phase only.
+ *
+ * With [edgeHug] on (the album-cover glow), the bloom instead hugs the anchored
+ * rectangle's edges and pumps outward — so it reads as a halo around the opaque
+ * album art rather than a faint wash lost behind it.
+ */
+@Composable
+internal fun LyricsFxLayer(
+    anchors: LyricGlyphAnchors,
+    pulse: State<Float>,
+    accent: Color,
+    fx: LyricsFxSettings,
+    modifier: Modifier = Modifier,
+    edgeHug: Boolean = false,
+) {
+    if (fx.bassReact <= 0.01f) return
+    val live = LocalVisualLinks.current
+    val baseFx = fx
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    Box(
+        modifier
+            .fillMaxSize()
+            .onGloballyPositioned { origin = it.positionInRoot() }
+            .drawBehind {
+                val fx = live.lyrics(baseFx)
+                val p = (pulse.value * fx.bassReact).coerceIn(0f, 1.6f)
+                if (p <= 0.03f) return@drawBehind
+
+                anchors.lineCenter?.let { lc ->
+                    val c = lc - origin
+                    if (edgeHug) {
+                        // Album cover: envelop the whole square (half-diagonal) and
+                        // bloom brightest right at its edge, pumping outward.
+                        val half = hypot(
+                            anchors.lineHalf.width.toDouble(),
+                            anchors.lineHalf.height.toDouble(),
+                        ).toFloat()
+                        drawArtGlow(c, half, p, accent, fx)
+                    } else {
+                        // One soft album-accent bloom behind the whole active line.
+                        val glowR = anchors.lineHalf.height + fx.glowRadiusDp.dp.toPx() * (1f + p)
+                        drawGlow(c, glowR, p, accent, fx)
+                    }
+                }
+            },
+    )
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawGlow(
+    center: Offset,
+    radius: Float,
+    p: Float,
+    accent: Color,
+    fx: LyricsFxSettings,
+) {
+    if (fx.glowBrightness <= 0.001f || radius <= 1f) return
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(
+                accent.copy(alpha = fx.glowBrightness * p),
+                accent.copy(alpha = fx.glowBrightness * 0.32f * p),
+                Color.Transparent,
+            ),
+            center = center,
+            radius = radius,
+        ),
+        radius = radius,
+        center = center,
+    )
+}
+
+/**
+ * Album-cover bloom: a radial glow centred on the art whose brightest ring sits
+ * at the cover's edge ([halfSize] = half the square's diagonal) and fades out
+ * over an extra [LyricsFxSettings.effectiveArtGlowRadiusDp] that grows with the
+ * pulse [p] — the cover's own radius once pinned, the lyric glow's until then.
+ * Reading the art knobs rather than the lyric ones is what lets the halo be
+ * dialled without moving the glow behind the words.
+ * Because the peak is at the edge (not the — hidden — centre), the halo stays
+ * visible around the opaque album art and visibly pumps on the kick.
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawArtGlow(
+    center: Offset,
+    halfSize: Float,
+    p: Float,
+    accent: Color,
+    fx: LyricsFxSettings,
+) {
+    if (fx.effectiveArtGlowBrightness <= 0.001f || halfSize <= 1f) return
+    val radius = halfSize + fx.effectiveArtGlowRadiusDp.dp.toPx() * (1f + p)
+    if (radius <= 1f) return
+    val edge = (halfSize / radius).coerceIn(0.05f, 0.95f)
+    val peak = fx.effectiveArtGlowBrightness * p
+    drawCircle(
+        brush = Brush.radialGradient(
+            0f to accent.copy(alpha = peak * 0.45f),
+            edge to accent.copy(alpha = peak),
+            1f to Color.Transparent,
+            center = center,
+            radius = radius,
+        ),
+        radius = radius,
+        center = center,
+    )
+}
