@@ -40,7 +40,7 @@ public final class MainActivity extends Activity {
     private static final int BG = Color.rgb(9, 9, 11);
     private static final int PANEL = Color.rgb(22, 20, 23);
     private static final int MUTED = Color.rgb(160, 153, 157);
-    private static final int REQUEST_AUDIO = 41;
+    private static final int REQUEST_AUDIO = 41;\n    private static final int REQUEST_VISUALIZER = 42;
 
     private final ArrayList<Track> tracks = new ArrayList<>();
     private final Handler handler = new Handler();
@@ -188,7 +188,6 @@ public final class MainActivity extends Activity {
         String audio = Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE;
         ArrayList<String> needed = new ArrayList<>();
         if (checkSelfPermission(audio) != PackageManager.PERMISSION_GRANTED) needed.add(audio);
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) needed.add(Manifest.permission.RECORD_AUDIO);
         if (!needed.isEmpty()) requestPermissions(needed.toArray(new String[0]), REQUEST_AUDIO);
         else loadTracks();
     }
@@ -198,6 +197,9 @@ public final class MainActivity extends Activity {
         if (request == REQUEST_AUDIO) {
             if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) loadTracks();
             else Toast.makeText(this, "Разреши доступ к аудиофайлам, чтобы показать музыку.", Toast.LENGTH_LONG).show();
+        } else if (request == REQUEST_VISUALIZER) {
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) attachVisualizer();
+            else Toast.makeText(this, "Для спектра нужно разрешение Android на захват аудиосессии.", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -264,6 +266,9 @@ public final class MainActivity extends Activity {
 
     private void showVisualizer() {
         showingVisualizer = true;
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_VISUALIZER);
+        }
         trackList.removeAllViews();
         TextView heading = text("LIVE SPECTRUM", 13, RED, true);
         trackList.addView(heading);
