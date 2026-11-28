@@ -10,6 +10,8 @@ CACHE_FILE = Path(__file__).with_name("ru_translation_cache.json")
 SEP = "\nZXQCARSTRINGSPLITZXQ\n"
 PH = re.compile(r"%(?:\d+\$)?[sdf]")
 cache = {}
+translation_service_blocked = False
+untranslated = set()
 if CACHE_FILE.exists():
     try: cache = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
     except Exception: pass
@@ -26,29 +28,38 @@ def save_cache():
     CACHE_FILE.write_text(json.dumps(cache,ensure_ascii=False,indent=2),encoding="utf-8")
 
 def translate_one(text):
+    global translation_service_blocked
     if not text or not re.search(r"[A-Za-z]{2}", text): return text
     if text in cache: return cache[text]
+    # Fail open: a public translation endpoint is optional and must never
+    # prevent Android from compiling. After HTTP 429 stop calling it for this
+    # run; keep cached translations and report any source strings still needed.
+    if translation_service_blocked:
+        untranslated.add(text)
+        return text
     protected = []
     def hide(m):
         token = "ZXQPH"+str(len(protected)).zfill(3)+"ZXQ"
         protected.append((token,m.group(0)))
         return token
     source = PH.sub(hide,text)
-    error = None
-    # Google Translate throttles bursts. Retry slowly and checkpoint every
-    # successful translation so an interrupted CI run never loses its work.
-    for delay in (8, 20, 45, 90, 180, 300):
-        try:
-            result = request_translation(source)
-            for token, original in protected: result = result.replace(token,original)
-            cache[text] = result
-            save_cache()
-            time.sleep(0.35)
-            return result
-        except Exception as exc:
-            error = exc
-            time.sleep(delay)
-    raise RuntimeError("Translation failed after rate-limit backoff: "+repr(text[:100])) from error
+    try:
+        result = request_translation(source)
+        for token, original in protected: result = result.replace(token,original)
+        cache[text] = result
+        save_cache()
+        time.sleep(0.2)
+        return result
+    except Exception as exc:
+        # 429 is a hard circuit-breaker: do not waste minutes retrying a
+        # blocked anonymous endpoint for every remaining resource.
+        if getattr(exc, "code", None) == 429:
+            translation_service_blocked = True
+            print("WARNING: translation endpoint returned HTTP 429; using saved translations and leaving uncached strings for the localization audit.")
+        else:
+            print("WARNING: translation request failed; using source text for this string: "+repr(exc))
+        untranslated.add(text)
+        return text
 
 def translate_many(values):
     values = list(dict.fromkeys(v for v in values if v and re.search(r"[A-Za-z]{2}",v) and v not in cache))
@@ -144,5 +155,8 @@ def main():
             path.write_text(updated,encoding="utf-8"); changed+=1
     CACHE_FILE.write_text(json.dumps(cache,ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"Russian UI generated: {resource_count} Android strings/plurals; {changed} Compose source files translated; {len(cache)} translations cached.")
+    if untranslated:
+        print(f"LOCALIZATION AUDIT REQUIRED: {len(untranslated)} strings remain untranslated because the external translation service was unavailable.")
+        (Path(__file__).with_name("ru_untranslated_report.txt")).write_text("\\n".join(sorted(untranslated)),encoding="utf-8")
 
 if __name__=="__main__": main()
