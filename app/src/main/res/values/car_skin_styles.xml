@@ -1,78 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Skin only: derive from Poweramp's native dark theme and override color tokens.
-         Do not override MilkDrop/visualizer styles, Lua assets, shaders or presets. -->
+    <!-- Poweramp Skin SDK: derive from the original dark theme and recolor supported UI tokens only.
+         Playback engine, DSP, EQ processing and visualizer implementations are not replaced. -->
     <style name="CarTuningKZ" parent="com.maxmpz.audioplayer:style/ActivityTheme_Black">
-
-
-
-
-
-
-
-
-
-
+        <!-- Deep red-black player surfaces -->
         <item name="com.maxmpz.audioplayer:colorAABgColor">#160205</item>
-
         <item name="com.maxmpz.audioplayer:colorDraggedBg">#AA160205</item>
-
-
+        <item name="com.maxmpz.audioplayer:colorBgNavbar">#170205</item>
+        <item name="com.maxmpz.audioplayer:colorBgTransparentNavbar">#CC170205</item>
         <item name="com.maxmpz.audioplayer:colorItemPlayingMark">#5A0B13</item>
 
-
-
-        <item name="com.maxmpz.audioplayer:colorBgNavbar">#170205</item>
-
-        <item name="com.maxmpz.audioplayer:colorBgTransparentNavbar">#CC170205</item>
-
-        <item name="com.maxmpz.audioplayer:colorNavbarIcons">#FFFF</item>
-
-        <item name="com.maxmpz.audioplayer:colorNavbarIconsLessContrast">#FF8A91</item>
-
-
-        <item name="com.maxmpz.audioplayer:colorFrs">#FF3344</item>
-
-        <item name="com.maxmpz.audioplayer:colorFrsTone">#FFFF</item>
-
-        <item name="com.maxmpz.audioplayer:colorFrsToneFill">#33FF1B2D</item>
-
-        <item name="com.maxmpz.audioplayer:colorFrsBackline">#FF5962</item>
-
-        <item name="com.maxmpz.audioplayer:colorEqKnobsLines1">#FF9AA0</item>
-
-        <item name="com.maxmpz.audioplayer:colorEqKnobsLines2">#5A2026</item>
-
-        <item name="com.maxmpz.audioplayer:colorKnobIndicator">#FF1B2D</item>
-
-        <item name="com.maxmpz.audioplayer:colorKnobIndicatorPressed">#FF6670</item>
-
-        <item name="com.maxmpz.audioplayer:colorKnob">#542027</item>
-
-        <item name="com.maxmpz.audioplayer:colorKnobBg">#210306</item>
-
-        <item name="com.maxmpz.audioplayer:colorPreampBg">#170205</item>
-
-
-        <item name="com.maxmpz.audioplayer:colorSeekbarProgress">#FF1B2D</item>
-
-        <item name="com.maxmpz.audioplayer:colorSeekbarThumb">#FFFF</item>
-
-        <item name="com.maxmpz.audioplayer:colorPlayButtonsTint">#FFFF</item>
-
-        <item name="com.maxmpz.audioplayer:colorPlayButtonsBg">#B50914</item>
-
+        <!-- Red active controls, progress and selection -->
+        <item name="com.maxmpz.audioplayer:colorFrs">#FFFF2638</item>
+        <item name="com.maxmpz.audioplayer:colorFrsTone">#FFFF2638</item>
+        <item name="com.maxmpz.audioplayer:colorFrsToneFill">#55FF1B2D</item>
+        <item name="com.maxmpz.audioplayer:colorFrsBackline">#FFFF5965</item>
+        <item name="com.maxmpz.audioplayer:colorFrsSelectionBg">#30FF1B2D</item>
+        <item name="com.maxmpz.audioplayer:colorFrsSelectionBgPressed">#55FF1B2D</item>
+        <item name="com.maxmpz.audioplayer:colorFrsSelectionBgRipple">#88FF3344</item>
+        <item name="com.maxmpz.audioplayer:colorFrsSelectionTint">#FFFF3344</item>
+        <item name="com.maxmpz.audioplayer:colorSeekbarProgress">#FFFF1B2D</item>
+        <item name="com.maxmpz.audioplayer:colorSeekbarThumb">#FFFFFFFF</item>
+        <item name="com.maxmpz.audioplayer:colorPlayButtonsTint">#FFFFFFFF</item>
+        <item name="com.maxmpz.audioplayer:colorPlayButtonsBg">#FFB50914</item>
         <item name="com.maxmpz.audioplayer:colorPlayButtonsStroke">#FFFF3344</item>
 
+        <!-- EQ knobs and visual control accents -->
+        <item name="com.maxmpz.audioplayer:colorEqKnobsLines1">#FFFF9AA0</item>
+        <item name="com.maxmpz.audioplayer:colorEqKnobsLines2">#FF5A2026</item>
+        <item name="com.maxmpz.audioplayer:colorKnob">#FF542027</item>
+        <item name="com.maxmpz.audioplayer:colorKnobIndicator">#FFFF1B2D</item>
+        <item name="com.maxmpz.audioplayer:colorKnobIndicatorPressed">#FFFF6670</item>
+        <item name="com.maxmpz.audioplayer:colorKnobBg">#FF210306</item>
+        <item name="com.maxmpz.audioplayer:colorKnobHole">#FF5A2026</item>
+        <item name="com.maxmpz.audioplayer:colorKnobRipple">#88FF3344</item>
+        <item name="com.maxmpz.audioplayer:colorPreampBg">#FF170205</item>
+
+        <!-- Text and navigation remain high-contrast -->
+        <item name="com.maxmpz.audioplayer:colorNavbarIcons">#FFFFFFFF</item>
+        <item name="com.maxmpz.audioplayer:colorNavbarIconsLessContrast">#FFFF8A91</item>
         <item name="com.maxmpz.audioplayer:colorMetaInfo">#FFFFA8AE</item>
-
-        <item name="com.maxmpz.audioplayer:colorTrackMeta">#FFB0B0</item>
-
+        <item name="com.maxmpz.audioplayer:colorTrackMeta">#FFB0B0B0</item>
         <item name="com.maxmpz.audioplayer:colorTrackNum">#FFFF7A84</item>
-
-        <item name="com.maxmpz.audioplayer:colorOnAABg">#FFFF</item>
-
-        <item name="com.maxmpz.audioplayer:colorOnAABgLessContrast">#FFE1E1</item>
-
+        <item name="com.maxmpz.audioplayer:colorOnAABg">#FFFFFFFF</item>
+        <item name="com.maxmpz.audioplayer:colorOnAABgLessContrast">#FFE1E1E1</item>
+        <item name="android:colorAccent">#FFFF1B2D</item>
     </style>
 </resources>
