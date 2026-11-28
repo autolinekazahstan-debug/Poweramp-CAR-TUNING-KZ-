@@ -719,7 +719,7 @@ public final class MainActivity extends Activity {
                 if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
             }
             paint.setStyle(android.graphics.Paint.Style.STROKE);
-            paint.setStrokeWidth(dp(2.5f));
+            paint.setStrokeWidth(2.5f * getResources().getDisplayMetrics().density);
             paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
             paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
             paint.setColor(0xFFFF4B60);
