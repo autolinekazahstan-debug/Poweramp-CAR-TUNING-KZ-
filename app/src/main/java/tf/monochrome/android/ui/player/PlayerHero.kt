@@ -782,6 +782,9 @@ private fun HeroCoverArt(
     // Which picture the spectrum button puts on the art: the FFT envelope, or
     // Wave Candy's scope. Saveable so a rotation keeps it.
     var waveCandy by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val heroIsLandscape = LocalConfiguration.current.let {
+        it.screenWidthDp > it.screenHeightDp
+    }
     // Wave Candy's two channels apart, or summed into one line.
     // The kick: Wave Candy's lines swell on it. The cover itself stays still;
     // it used to punch in on every kick, and a cover bouncing to the bass
@@ -985,6 +988,25 @@ private fun HeroCoverArt(
                     contentDescription = stringResource(R.string.action_open_visualizer),
                     enabled = interactive,
                     onClick = { onEnterVisualizer(); showControls() },
+                )
+            }
+        }
+
+        // The album-art overlay auto-hides quickly. On a landscape car display,
+        // keep the visual-effects entry point available at all times.
+        if (heroIsLandscape && onEnterVisualizer != null && !displaceVisualizerEntry) {
+            IconButton(
+                onClick = onEnterVisualizer,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(10.dp)
+                    .background(Color(0xF20B0908), CircleShape)
+                    .border(1.5.dp, Color(0xFFFFC857), CircleShape),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.GraphicEq,
+                    contentDescription = stringResource(R.string.action_open_visualizer),
+                    tint = Color(0xFFFFC857),
                 )
             }
         }
