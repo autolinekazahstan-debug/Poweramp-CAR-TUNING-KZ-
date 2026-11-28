@@ -3,6 +3,7 @@ package tf.monochrome.android.ui.player
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -586,7 +587,7 @@ internal fun TransportIcon(
             Box(
                 modifier = Modifier
                     .size(size + 12.dp)
-                    .background(Color(0xF20B0908), CircleShape)
+                    .background(Brush.linearGradient(listOf(Color(0xFF3A1010), Color(0xFF090909))), CircleShape)
                     .border(1.5.dp, Color(0xFFFFC857), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
