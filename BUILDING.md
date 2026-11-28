@@ -1,52 +1,22 @@
-# Сборка CAR TUNING KZ Skin APK
+# Сборка CAR TUNING KZ Player
 
 ## Требования
-
-- Android Studio с Android SDK Platform 35
 - JDK 17
-- Gradle 8.9 (Android Gradle Plugin 8.7.3)
-- Исходный Poweramp Build 981 APK, который уже есть у владельца приложения
-
-## Подготовка
-
-1. Скопируйте свой исходный APK в корень проекта под именем `Poweramp-build-981-uni.apk`.
-2. Не добавляйте этот APK в Git и не публикуйте его: файл исключён через `.gitignore`.
-3. Откройте проект в Android Studio и дождитесь синхронизации Gradle.
-
-Файл нужен только как ресурсный reference для AAPT2, чтобы skin APK мог ссылаться на оригинальные стили Poweramp. Он не включается в собираемый APK темы.
+- Android SDK Platform 35
+- Android Build Tools 35.0.0
+- Gradle 8.9 или Android Studio с совместимой Gradle-средой
 
 ## Сборка
-
-Из корня проекта выполните:
+Из корня репозитория:
 
 ```bash
 gradle :app:assembleDebug
 ```
 
-Готовый файл после успешной сборки:
+APK будет создан в:
 
 ```
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Это отдельный APK темы CAR TUNING KZ, а не перепакованный Poweramp.
-
-## Установка и выбор темы
-
-1. Установите исходный Poweramp Build 981.
-2. Установите собранный `app-debug.apk`.
-3. Откройте Poweramp → Настройки → Оформление/Тема (название раздела может отличаться в локализации).
-4. Выберите `CAR TUNING KZ — RED`.
-
-## Важные ограничения
-
-- Тема наследуется от штатной тёмной темы Poweramp и переопределяет только поддерживаемые цветовые атрибуты.
-- Визуализаторы MilkDrop, Lua, GLSL shaders, пресеты, аудиодвижок и DSP не изменяются.
-- Skin SDK не позволяет гарантированно перекрасить все внутренние элементы любого экрана. Неподдерживаемые части остаются оригинальными.
-- После сборки APK необходимо установить и проверить на устройстве с Poweramp Build 981.
-
-## Автоматическая сборка GitHub Actions
-
-Workflow `.github/workflows/build-skin.yml` собирает debug APK при изменениях исходников в `main` или вручную через Actions → Build CAR TUNING KZ skin → Run workflow.
-
-Для автоматической сборки workflow временно скачивает официальный resources-only архив Build 1037 из репозитория Poweramp API. Это архив ресурсов для компиляции темы, а не бинарник плеера. Для наиболее точной сборки под установленный Build 981 предпочтительно локально использовать оригинальный `Poweramp-build-981-uni.apk` как reference-файл.
+Poweramp APK или закрытые ресурсы Poweramp для сборки не нужны и не используются.
