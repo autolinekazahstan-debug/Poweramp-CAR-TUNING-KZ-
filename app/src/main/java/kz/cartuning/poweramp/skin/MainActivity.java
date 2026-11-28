@@ -378,13 +378,63 @@ public final class MainActivity extends Activity {
 
     private void showEqualizer() {
         ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(16), dp(10), dp(16), dp(10));
+        panel.setPadding(dp(18), dp(14), dp(18), dp(18));
+        panel.setBackgroundColor(0xFF0D0B0E);
         scroll.addView(panel);
-        panel.addView(text("ГОТОВЫЕ ПРЕСЕТЫ", 11, RED, true));
+
+        LinearLayout engineCard = new LinearLayout(this);
+        engineCard.setOrientation(LinearLayout.VERTICAL);
+        engineCard.setPadding(dp(15), dp(14), dp(15), dp(14));
+        GradientDrawable engineBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF39121D, 0xFF1D1118, 0xFF121116});
+        engineBg.setCornerRadius(dp(18));
+        engineBg.setStroke(dp(1), 0xFF64202D);
+        engineCard.setBackground(engineBg);
+        LinearLayout engineTop = new LinearLayout(this);
+        engineTop.setGravity(Gravity.CENTER_VERTICAL);
+        TextView engineName = text("CAR DSP  /  SOUND LAB", 12, Color.WHITE, true);
+        engineName.setLetterSpacing(0.10f);
+        engineTop.addView(engineName, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView live = text("● LIVE", 9, 0xFFFF7B86, true);
+        engineTop.addView(live);
+        engineCard.addView(engineTop);
+        TextView engineInfo = text("10-BAND DIGITAL EQUALIZER  ·  REAL-TIME PCM", 9, 0xFFD5B9BF, true);
+        LinearLayout.LayoutParams infoP = wrap(); infoP.topMargin = dp(7);
+        engineCard.addView(engineInfo, infoP);
+        TextView headroom = text("PREAMP / HEADROOM CONTROL", 9, 0xFFBDA8AE, true);
+        LinearLayout.LayoutParams headP = wrap(); headP.topMargin = dp(13);
+        engineCard.addView(headroom, headP);
+        TextView preampTitle = text(String.format(Locale.US, "%.1f dB", carDsp.getPreampDb()), 12, Color.WHITE, true);
+        engineCard.addView(preampTitle);
+        SeekBar preamp = new SeekBar(this);
+        preamp.setMax(18);
+        preamp.setProgress(Math.max(0, Math.min(18, Math.round(carDsp.getPreampDb() + 12))));
+        preamp.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFFFF5264));
+        preamp.setThumbTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));
+        preamp.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int value, boolean from) {
+                float db = value - 12;
+                preampTitle.setText(String.format(Locale.US, "%.1f dB", db));
+                if (from) carDsp.setPreampDb(db);
+            }
+            @Override public void onStartTrackingTouch(SeekBar s) {}
+            @Override public void onStopTrackingTouch(SeekBar s) {}
+        });
+        engineCard.addView(preamp);
+        panel.addView(engineCard);
+
+        TextView presetTitle = text("SOUND SIGNATURES", 10, 0xFFFF6875, true);
+        presetTitle.setLetterSpacing(0.14f);
+        LinearLayout.LayoutParams sectionP = wrap(); sectionP.topMargin = dp(18); sectionP.bottomMargin = dp(8);
+        panel.addView(presetTitle, sectionP);
+        HorizontalScrollView presetScroll = new HorizontalScrollView(this);
+        presetScroll.setHorizontalScrollBarEnabled(false);
         LinearLayout presets = new LinearLayout(this);
-        String[] presetNames = {"FLAT", "BASS", "ROCK", "VOCAL", "ELECTRO"};
+        presets.setOrientation(LinearLayout.HORIZONTAL);
+        String[] presetNames = {"PURE", "DEEP BASS", "ROCK", "VOCAL", "ELECTRO"};
         float[][] presetValues = {
                 {0,0,0,0,0,0,0,0,0,0},
                 {5,4,3,1,0,0,0,1,2,2},
@@ -395,7 +445,9 @@ public final class MainActivity extends Activity {
         for (int p = 0; p < presetNames.length; p++) {
             final int presetIndex = p;
             Button preset = tab(presetNames[p], false);
-            presets.addView(preset, new LinearLayout.LayoutParams(0, dp(38), 1));
+            LinearLayout.LayoutParams presetP = new LinearLayout.LayoutParams(-2, dp(38));
+            presetP.rightMargin = dp(7);
+            presets.addView(preset, presetP);
             preset.setOnClickListener(v -> {
                 for (int band = 0; band < CarDspProcessor.BANDS; band++) {
                     carDsp.setBandGainDb(band, presetValues[presetIndex][band], 48000);
@@ -403,51 +455,67 @@ public final class MainActivity extends Activity {
                 showEqualizer();
             });
         }
-        panel.addView(presets);
-        TextView preampTitle = text("PREAMP  •  " + String.format(Locale.US, "%.1f dB", carDsp.getPreampDb()), 12, Color.WHITE, true);
-        panel.addView(preampTitle);
-        SeekBar preamp = new SeekBar(this);
-        preamp.setMax(18);
-        preamp.setProgress(Math.max(0, Math.min(18, Math.round(carDsp.getPreampDb() + 12))));
-        preamp.setProgressTintList(android.content.res.ColorStateList.valueOf(RED));
-        preamp.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar s, int value, boolean from) {
-                float db = value - 12;
-                preampTitle.setText("PREAMP  •  " + String.format(Locale.US, "%.1f dB", db));
-                if (from) carDsp.setPreampDb(db);
-            }
-            @Override public void onStartTrackingTouch(SeekBar s) {}
-            @Override public void onStopTrackingTouch(SeekBar s) {}
-        });
-        panel.addView(preamp);
+        presetScroll.addView(presets);
+        panel.addView(presetScroll);
+
+        TextView curveTitle = text("FREQUENCY RESPONSE", 10, 0xFFFF6875, true);
+        curveTitle.setLetterSpacing(0.14f);
+        LinearLayout.LayoutParams curveTitleP = wrap(); curveTitleP.topMargin = dp(18); curveTitleP.bottomMargin = dp(8);
+        panel.addView(curveTitle, curveTitleP);
+        EqCurveView curve = new EqCurveView(this);
+        LinearLayout.LayoutParams curveP = new LinearLayout.LayoutParams(-1, dp(142));
+        curveP.bottomMargin = dp(10);
+        panel.addView(curve, curveP);
+
+        TextView bandsTitle = text("10-BAND GRAPHIC EQ", 10, 0xFFFF6875, true);
+        bandsTitle.setLetterSpacing(0.14f);
+        LinearLayout.LayoutParams bandsP = wrap(); bandsP.topMargin = dp(10); bandsP.bottomMargin = dp(9);
+        panel.addView(bandsTitle, bandsP);
         String[] labels = {"31 Hz","63 Hz","125 Hz","250 Hz","500 Hz","1 kHz","2 kHz","4 kHz","8 kHz","16 kHz"};
         for (int band = 0; band < CarDspProcessor.BANDS; band++) {
             final int bandIndex = band;
-            TextView label = text(labels[band] + "  •  " + String.format(Locale.US, "%.1f dB", carDsp.getBandGainDb(band)), 12, Color.WHITE, true);
-            panel.addView(label);
+            LinearLayout row = new LinearLayout(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(10), dp(5), dp(10), dp(5));
+            row.setBackground(round(0xFF19161B, 10));
+            TextView label = text(labels[band], 10, 0xFFE9E0E3, true);
+            row.addView(label, new LinearLayout.LayoutParams(dp(52), -2));
             SeekBar slider = new SeekBar(this);
             slider.setMax(24);
             slider.setProgress(Math.max(0, Math.min(24, Math.round(carDsp.getBandGainDb(band) + 12))));
-            slider.setProgressTintList(android.content.res.ColorStateList.valueOf(RED));
+            slider.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFFFF4055));
+            slider.setThumbTintList(android.content.res.ColorStateList.valueOf(0xFFFFB1B8));
+            row.addView(slider, new LinearLayout.LayoutParams(0, dp(34), 1));
+            TextView value = text(String.format(Locale.US, "%+.0f", carDsp.getBandGainDb(band)), 10, 0xFFFF9AA3, true);
+            value.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+            row.addView(value, new LinearLayout.LayoutParams(dp(35), -2));
             slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-                @Override public void onProgressChanged(SeekBar s, int value, boolean from) {
-                    float db = value - 12;
-                    label.setText(labels[bandIndex] + "  •  " + String.format(Locale.US, "%.1f dB", db));
-                    if (from) carDsp.setBandGainDb(bandIndex, db, 48000);
+                @Override public void onProgressChanged(SeekBar s, int p, boolean from) {
+                    float db = p - 12;
+                    value.setText(String.format(Locale.US, "%+.0f", db));
+                    if (from) {
+                        carDsp.setBandGainDb(bandIndex, db, 48000);
+                        curve.invalidate();
+                    }
                 }
                 @Override public void onStartTrackingTouch(SeekBar s) {}
                 @Override public void onStopTrackingTouch(SeekBar s) {}
             });
-            panel.addView(slider);
+            LinearLayout.LayoutParams rowP = new LinearLayout.LayoutParams(-1, -2);
+            rowP.bottomMargin = dp(5);
+            panel.addView(row, rowP);
         }
-        addEffectControl(panel, "DEVICE BASS BOOST", bassBoost != null, value -> {
+        TextView deviceTitle = text("DEVICE EFFECTS", 10, 0xFFFF6875, true);
+        LinearLayout.LayoutParams deviceP = wrap(); deviceP.topMargin = dp(18); deviceP.bottomMargin = dp(8);
+        panel.addView(deviceTitle, deviceP);
+        addEffectControl(panel, "BASS BOOST", bassBoost != null, value -> {
             if (bassBoost != null) bassBoost.setStrength((short)value);
         });
-        addEffectControl(panel, "DEVICE VIRTUALIZER", virtualizer != null, value -> {
+        addEffectControl(panel, "STEREO VIRTUALIZER", virtualizer != null, value -> {
             if (virtualizer != null) virtualizer.setStrength((short)value);
         });
-        new AlertDialog.Builder(this).setTitle("CAR TUNING KZ  •  DSP STUDIO").setView(scroll)
-                .setPositiveButton("ГОТОВО", null).show();
+        new AlertDialog.Builder(this).setTitle("DSP STUDIO  /  CAR TUNING KZ").setView(scroll)
+                .setPositiveButton("DONE", null).show();
     }
 
     private interface StrengthSetter { void set(int value); }
@@ -625,6 +693,52 @@ public final class MainActivity extends Activity {
             p.setTextSize(dp(8)); p.setColor(0xFFD9BFC4);
             c.drawText("RED EDITION", w - dp(88), dp(18), p);
             c.restore();
+        }
+    }
+
+    private final class EqCurveView extends View {
+        private final android.graphics.Paint paint = new android.graphics.Paint(3);
+        EqCurveView(Activity context) { super(context); }
+        @Override protected void onDraw(android.graphics.Canvas canvas) {
+            super.onDraw(canvas);
+            float w = getWidth(), h = getHeight();
+            canvas.drawRoundRect(0, 0, w, h, dp(12), dp(12), paintWith(0xFF171319));
+            float left = dp(10), right = w - dp(10), top = dp(12), bottom = h - dp(16);
+            paint.setColor(0xFF3B3038); paint.setStrokeWidth(dp(1));
+            for (int i = 0; i <= 4; i++) {
+                float y = top + (bottom - top) * i / 4f;
+                canvas.drawLine(left, y, right, y, paint);
+            }
+            float zero = (top + bottom) / 2f;
+            paint.setColor(0xFF65515A);
+            canvas.drawLine(left, zero, right, zero, paint);
+            android.graphics.Path path = new android.graphics.Path();
+            for (int i = 0; i < CarDspProcessor.BANDS; i++) {
+                float x = left + (right - left) * i / (CarDspProcessor.BANDS - 1f);
+                float y = zero - (carDsp.getBandGainDb(i) / 12f) * ((bottom - top) / 2f);
+                if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+            }
+            paint.setStyle(android.graphics.Paint.Style.STROKE);
+            paint.setStrokeWidth(dp(2.5f));
+            paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+            paint.setColor(0xFFFF4B60);
+            canvas.drawPath(path, paint);
+            paint.setStyle(android.graphics.Paint.Style.FILL);
+            for (int i = 0; i < CarDspProcessor.BANDS; i++) {
+                float x = left + (right - left) * i / (CarDspProcessor.BANDS - 1f);
+                float y = zero - (carDsp.getBandGainDb(i) / 12f) * ((bottom - top) / 2f);
+                paint.setColor(0xFFFFB0B8); canvas.drawCircle(x, y, dp(3.5f), paint);
+            }
+            paint.setTextSize(dp(8)); paint.setColor(0xFF9D8E95);
+            canvas.drawText("+12", left, dp(9), paint);
+            canvas.drawText("0", left, zero - dp(3), paint);
+            canvas.drawText("-12 dB", left, h - dp(2), paint);
+        }
+        private android.graphics.Paint paintWith(int color) {
+            android.graphics.Paint p = new android.graphics.Paint(3);
+            p.setColor(color);
+            return p;
         }
     }
 
