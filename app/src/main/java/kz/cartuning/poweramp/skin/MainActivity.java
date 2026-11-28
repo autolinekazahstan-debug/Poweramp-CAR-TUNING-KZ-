@@ -40,7 +40,8 @@ public final class MainActivity extends Activity {
     private static final int BG = Color.rgb(9, 9, 11);
     private static final int PANEL = Color.rgb(22, 20, 23);
     private static final int MUTED = Color.rgb(160, 153, 157);
-    private static final int REQUEST_AUDIO = 41;\n    private static final int REQUEST_VISUALIZER = 42;
+    private static final int REQUEST_AUDIO = 41;
+    private static final int REQUEST_VISUALIZER = 42;
 
     private final ArrayList<Track> tracks = new ArrayList<>();
     private final Handler handler = new Handler();
