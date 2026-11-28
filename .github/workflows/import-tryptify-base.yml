@@ -28,8 +28,7 @@ jobs:
           git clone --depth 1 --branch 1.9.51 --recurse-submodules --shallow-submodules https://github.com/tryptz/Tryptify.git /tmp/tryptify
           rsync -a --delete \
             --exclude='.git' \
-            --exclude='.github/workflows/import-tryptify-base.yml' \
-            --exclude='.github/workflows/build-skin.yml' \
+            --exclude='.github/workflows/' \
             --exclude='IMPORT_TRYPTIFY_BASE' \
             /tmp/tryptify/ ./
 
@@ -262,7 +261,7 @@ jobs:
           # GitHub App tokens are not permitted to update workflow files.
           # Keep workflow definitions managed by the repository owner and
           # commit the imported application/source/assets only.
-          git reset -- .github/workflows/build-skin.yml .github/workflows/import-tryptify-base.yml
+          git reset -- .github/workflows/
           if ! git diff --cached --quiet; then
             git commit -m "Import Tryptify 1.9.51 as CAR TUNING KZ audio foundation"
             git push origin HEAD:rebuild/tryptify-native-engine
