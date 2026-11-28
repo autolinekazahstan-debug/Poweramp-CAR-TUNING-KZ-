@@ -49,14 +49,14 @@ object AppLanguage {
      */
     val OPTIONS: List<Option> = listOf(
         Option("ru", "Русский"),
-        Option("en", "English"),
-        Option("zh-CN", "简体中文"),
-        Option("ja", "日本語"),
-        Option("fr", "Français"),
-        Option("es", "Español"),
-        Option("tr", "Türkçe"),
-        Option("de", "Deutsch"),
-        Option("it", "Italiano"),
+        Option("en", "Английский"),
+        Option("zh-CN", "Китайский (упрощённый)"),
+        Option("ja", "Японский"),
+        Option("fr", "Французский"),
+        Option("es", "Испанский"),
+        Option("tr", "Турецкий"),
+        Option("de", "Немецкий"),
+        Option("it", "Итальянский"),
     )
 
     /** The tag in effect: one of [OPTIONS]' tags, or "" for the phone's language. */
