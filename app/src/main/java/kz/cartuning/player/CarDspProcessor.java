@@ -19,6 +19,7 @@ public final class CarDspProcessor {
     }
     public synchronized void setBandGainDb(int band,float db,int sampleRate) {
         if(band<0||band>=BANDS) throw new IllegalArgumentException("band");
+        if (sampleRate > 0) this.sampleRate = sampleRate;
         gains[band]=Math.max(-12f,Math.min(12f,db));
         left[band].configurePeak(this.sampleRate,CENTER_HZ[band],1.0f,gains[band]);
         right[band].configurePeak(this.sampleRate,CENTER_HZ[band],1.0f,gains[band]);
@@ -31,7 +32,7 @@ public final class CarDspProcessor {
             right[i].configurePeak(sampleRate, CENTER_HZ[i], 1.0f, gains[i]);
         }
     }
-    public void setPreampDb(float db){ preamp=(float)Math.pow(10.0,Math.max(-12,Math.min(6,db))/20.0); }
+    public synchronized void setPreampDb(float db){ preamp=(float)Math.pow(10.0,Math.max(-12,Math.min(6,db))/20.0); }
     public float getPreampDb(){ return (float)(20.0*Math.log10(preamp)); }
     public synchronized float getBandGainDb(int band){ if(band<0||band>=BANDS) throw new IllegalArgumentException("band"); return gains[band]; }
     public void setLimiterCeiling(float ceiling){ limiterCeiling=Math.max(0.5f,Math.min(0.999f,ceiling)); }
