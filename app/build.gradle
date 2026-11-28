@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'kz.cartuning.poweramp.skin'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'kz.cartuning.poweramp.skin'
+        minSdk 21
+        targetSdk 28
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    androidResources {
+        def powerampApk = rootProject.file('Poweramp-build-981.apk')
+        if (!powerampApk.exists()) {
+            throw new GradleException("Missing Poweramp-build-981.apk. Copy your own Build 981 APK to the project root; do not commit it.")
+        }
+        def params = [
+            "--package-id", "0x80",
+            "-I", powerampApk.absolutePath
+        ]
+        def stableIds = file("stable-ids.txt")
+        if (stableIds.exists()) {
+            params += ["--stable-ids", stableIds.absolutePath]
+        }
+        params += ["--emit-ids", stableIds.absolutePath]
+        additionalParameters = params
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
