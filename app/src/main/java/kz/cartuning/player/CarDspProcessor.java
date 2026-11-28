@@ -1,0 +1,57 @@
+package kz.cartuning.player;
+
+/**
+ * CAR TUNING KZ DSP core v1.
+ * Allocation-free biquad sample processor. The player pipeline integration and
+ * PCM renderer are staged separately; this class is the deterministic DSP kernel.
+ */
+public final class CarDspProcessor {
+    public static final int BANDS = 10;
+    public static final float[] CENTER_HZ = {31.25f,62.5f,125f,250f,500f,1000f,2000f,4000f,8000f,16000f};
+    private final Biquad[] left = new Biquad[BANDS];
+    private final Biquad[] right = new Biquad[BANDS];
+    private final float[] gains = new float[BANDS];
+    private float preamp = 1f;
+    private float limiterCeiling = 0.98f;
+
+    public CarDspProcessor() {
+        for(int i=0;i<BANDS;i++){ left[i]=new Biquad(); right[i]=new Biquad(); }
+    }
+    public synchronized void setBandGainDb(int band,float db,int sampleRate) {
+        if(band<0||band>=BANDS) throw new IllegalArgumentException("band");
+        gains[band]=Math.max(-12f,Math.min(12f,db));
+        left[band].configurePeak(sampleRate,CENTER_HZ[band],1.0f,gains[band]);
+        right[band].configurePeak(sampleRate,CENTER_HZ[band],1.0f,gains[band]);
+    }
+    public void setPreampDb(float db){ preamp=(float)Math.pow(10.0,Math.max(-12,Math.min(6,db))/20.0); }
+    public void setLimiterCeiling(float ceiling){ limiterCeiling=Math.max(0.5f,Math.min(0.999f,ceiling)); }
+    public float processSample(float input,int channel) {
+        float x=input*preamp;
+        Biquad[] chain=(channel&1)==0?left:right;
+        for(Biquad filter:chain) x=filter.process(x);
+        // Smooth soft-knee safety stage; prevents hard digital clipping.
+        float a=Math.abs(x);
+        if(a>limiterCeiling) x=Math.copySign(limiterCeiling+(1f-limiterCeiling)*(float)Math.tanh((a-limiterCeiling)/(1f-limiterCeiling)),x);
+        return Math.max(-1f,Math.min(1f,x));
+    }
+    public void reset(){ for(Biquad b:left)b.reset(); for(Biquad b:right)b.reset(); }
+
+    private static final class Biquad {
+        private float b0=1,b1=0,b2=0,a1=0,a2=0,z1=0,z2=0;
+        void configurePeak(int rate,float hz,float q,float db) {
+            if(rate<=0)return;
+            double w=2.0*Math.PI*Math.min(hz,rate*0.45)/rate;
+            double cw=Math.cos(w), sw=Math.sin(w), A=Math.pow(10.0,db/40.0);
+            double alpha=sw/(2.0*Math.max(0.1,q));
+            double aa0=1.0+alpha/A;
+            b0=(float)((1.0+alpha*A)/aa0); b1=(float)((-2.0*cw)/aa0); b2=(float)((1.0-alpha*A)/aa0);
+            a1=(float)((-2.0*cw)/aa0); a2=(float)((1.0-alpha/A)/aa0);
+        }
+        float process(float x) {
+            float y=b0*x+z1;
+            z1=b1*x-a1*y+z2; z2=b2*x-a2*y;
+            return y;
+        }
+        void reset(){z1=0;z2=0;}
+    }
+}
