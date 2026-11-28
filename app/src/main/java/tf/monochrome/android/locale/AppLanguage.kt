@@ -59,6 +59,25 @@ object AppLanguage {
         Option("it", "Итальянский"),
     )
 
+    /**
+     * First launch defaults to Russian for CAR TUNING KZ. A user's explicit
+     * language choice is retained; only an unset preference is initialized.
+     */
+    fun launchContext(base: Context): Context {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val manager = base.getSystemService(LocaleManager::class.java)
+            if (manager != null && manager.applicationLocales.isEmpty) {
+                manager.applicationLocales = LocaleList.forLanguageTags("ru")
+            }
+            return base
+        }
+        val preferences = prefs(base)
+        if (!preferences.contains(KEY)) {
+            preferences.edit().putString(KEY, "ru").apply()
+        }
+        return wrap(base)
+    }
+
     /** The tag in effect: one of [OPTIONS]' tags, or "" for the phone's language. */
     fun current(context: Context): String {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
