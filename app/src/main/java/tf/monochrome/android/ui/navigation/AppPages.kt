@@ -17,10 +17,10 @@ internal data class AppPage(val id: String, @androidx.annotation.StringRes val t
  * seven, so the app has been presenting one flat sequence for a while; this is
  * that sequence, made real.
  *
- * Pages are reached from the tab bar now (see [AppTab]): Home, Discover and
- * World radio are tabs of their own, and the Library pages are the sections of
- * the Library tab, switched from a chip row at its top. Still one pager over one
- * flat list — the switcher moves this pager, it is not a second one.
+ * Pages are reached from the tab bar now (see [AppTab]): Home and Discover
+ * stand beside the on-device music library. The other Library pages are sections
+ * of the Library tab, switched from a chip row at its top. Still one pager over
+ * one flat list — the switcher moves this pager, it is not a second one.
  *
  * **Local leads the Library sections on purpose.** The old `library_tab_order`
  * default started with `overview`, but the old `legacyLibrarySections` pinned
@@ -28,16 +28,6 @@ internal data class AppPage(val id: String, @androidx.annotation.StringRes val t
  * landed on was Local. This list reproduces what was on screen, not what the CSV
  * said.
  */
-/**
- * The globe's page id.
- *
- * A plain id rather than a `Screen` route, because it is no longer a nav
- * destination: World radio is a page of the pager like Local or Playlists, so
- * Back leaves it for Home the way it does from any other page rather than
- * unwinding a back stack of its own.
- */
-internal const val RADIO_PAGE_ID = "radio"
-
 /**
  * The Search page's id.
  *
@@ -54,11 +44,6 @@ internal const val SUBSONIC_PAGE_ID = "subsonic"
 internal val APP_PAGES: List<AppPage> = listOf(
     AppPage(Screen.Home.route, tf.monochrome.android.R.string.tab_home),
     AppPage(Screen.Discover.route, tf.monochrome.android.R.string.tab_discover),
-    // Next to Discover, which is where it used to be reached from. New pages
-    // are inserted into a stored order after the nearest earlier page that is
-    // stored (see reconcilePageOrder), so an existing install finds it here
-    // rather than at the far end of the list.
-    AppPage(RADIO_PAGE_ID, tf.monochrome.android.R.string.page_world_radio),
     // Overview used to sit here. It is Home's body now — Recently Played and
     // Liked Songs are what Home shows under the tab bar — and a stored order
     // that still names it simply drops it (see reconcilePageOrder).
@@ -88,19 +73,17 @@ internal fun pageTitle(id: String): String =
 internal val DEFAULT_PAGE_ORDER: List<String> = APP_PAGE_IDS
 
 /**
- * The pages `LibraryScreen` renders — everything that is not Home, Discover or
- * World radio.
+ * The pages `LibraryScreen` renders — everything that is not Home or Discover.
  *
  * Those three draw themselves straight from the pager's `when`, because each
  * owns its whole surface: Home is the page list, Discover is its shelves, and
- * the globe is full-bleed with its own gestures and top bar. `LibraryScreen`
- * wraps its sections in shared chrome that none of them wants.
+ * `LibraryScreen` wraps its sections in shared chrome.
  *
  * Every id here needs a branch in `LibraryScreen`'s `when (sectionId)`, or it
  * draws a blank page. `AppPagesTest` reads that file and checks.
  */
 internal val LIBRARY_PAGE_IDS: List<String> =
-    APP_PAGE_IDS - setOf(Screen.Home.route, Screen.Discover.route, RADIO_PAGE_ID)
+    APP_PAGE_IDS - setOf(Screen.Home.route, Screen.Discover.route)
 
 /**
  * What an install that predates the flat page list was actually looking at.
@@ -203,7 +186,7 @@ internal fun visiblePages(order: List<String>, hidden: Set<String>): List<String
 /**
  * Whether this page's visibility can be flipped. Home never can — it is always
  * there — and the last visible Library section cannot be hidden. Discover and
- * World radio always can: hiding one just removes its tab.
+ * Discover can: hiding it just removes its tab.
  */
 internal fun canTogglePageVisibility(
     order: List<String>,
