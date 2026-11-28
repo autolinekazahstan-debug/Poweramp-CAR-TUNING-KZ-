@@ -101,43 +101,81 @@ public final class MainActivity extends Activity {
     private void buildShell() {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18), dp(14), dp(18), dp(10));
+        root.setPadding(dp(18), dp(16), dp(18), dp(10));
         root.setBackgroundColor(BG);
 
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView brand = text("CAR TUNING", 22, Color.WHITE, true);
-        TextView kz = text("KZ", 22, RED, true);
-        header.addView(brand);
-        header.addView(kz);
-        View spacer = new View(this);
-        header.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1));
-        TextView settings = text("⋮", 28, Color.WHITE, true);
+        LinearLayout brandStack = new LinearLayout(this);
+        brandStack.setOrientation(LinearLayout.VERTICAL);
+        TextView brand = text("CAR TUNING", 21, Color.WHITE, true);
+        brand.setLetterSpacing(0.10f);
+        TextView sub = text("KZ  /  HIGH FIDELITY AUDIO", 9, RED, true);
+        sub.setLetterSpacing(0.18f);
+        brandStack.addView(brand);
+        brandStack.addView(sub);
+        header.addView(brandStack, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView status = text("●  DSP READY", 9, 0xFFFF6672, true);
+        status.setLetterSpacing(0.08f);
+        header.addView(status);
+        TextView settings = text("⋮", 27, Color.WHITE, true);
+        settings.setPadding(dp(14), 0, 0, 0);
         settings.setOnClickListener(v -> showSettings());
         header.addView(settings);
         root.addView(header);
 
-        TextView tagline = text("HIGH FIDELITY  •  RED EDITION", 10, RED, true);
-        tagline.setLetterSpacing(0.18f);
-        LinearLayout.LayoutParams tagp = wrap();
-        tagp.topMargin = dp(3);
-        root.addView(tagline, tagp);
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        hero.setPadding(dp(14), dp(13), dp(14), dp(13));
+        GradientDrawable heroBg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF351018, 0xFF191014, 0xFF101014});
+        heroBg.setCornerRadius(dp(22));
+        heroBg.setStroke(dp(1), 0xFF54212B);
+        hero.setBackground(heroBg);
+        LinearLayout heroTop = new LinearLayout(this);
+        heroTop.setGravity(Gravity.CENTER_VERTICAL);
+        TextView mode = text("NOW PLAYING  /  RED EDITION", 9, 0xFFFF7A83, true);
+        mode.setLetterSpacing(0.14f);
+        heroTop.addView(mode, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView quality = text("FLAC  ·  HI-RES", 9, 0xFFD8BFC3, true);
+        heroTop.addView(quality);
+        hero.addView(heroTop);
 
-        LinearLayout tabs = new LinearLayout(this);
-        tabs.setGravity(Gravity.CENTER);
-        tabs.setPadding(0, dp(16), 0, dp(12));
-        Button library = tab("ТРЕКИ", true);
-        Button visual = tab("ВИЗУАЛИЗАТОР", false);
-        Button eq = tab("ЭКВАЛАЙЗЕР", false);
-        tabs.addView(library, new LinearLayout.LayoutParams(0, dp(42), 1));
-        tabs.addView(visual, new LinearLayout.LayoutParams(0, dp(42), 1));
-        tabs.addView(eq, new LinearLayout.LayoutParams(0, dp(42), 1));
+        CoverArtView cover = new CoverArtView(this);
+        LinearLayout.LayoutParams coverP = new LinearLayout.LayoutParams(-1, dp(154));
+        coverP.topMargin = dp(12);
+        coverP.bottomMargin = dp(10);
+        hero.addView(cover, coverP);
+
+        TextView heroCaption = text("BUILT FOR THE DRIVE", 10, 0xFFE9DADD, true);
+        heroCaption.setLetterSpacing(0.22f);
+        hero.addView(heroCaption);
+        TextView heroDetail = text("Precision sound. Deep impact. Total control.", 11, 0xFFBBA8AC, false);
+        LinearLayout.LayoutParams detailP = wrap();
+        detailP.topMargin = dp(3);
+        hero.addView(heroDetail, detailP);
+        LinearLayout.LayoutParams heroP = new LinearLayout.LayoutParams(-1, -2);
+        heroP.topMargin = dp(18);
+        heroP.bottomMargin = dp(14);
+        root.addView(hero, heroP);
+
+        LinearLayout nav = new LinearLayout(this);
+        nav.setGravity(Gravity.CENTER_VERTICAL);
+        nav.setPadding(0, dp(2), 0, dp(12));
+        Button library = tab("LIBRARY", true);
+        Button visual = tab("VISUALS", false);
+        Button eq = tab("DSP STUDIO", false);
+        nav.addView(library, new LinearLayout.LayoutParams(0, dp(40), 1));
+        nav.addView(visual, new LinearLayout.LayoutParams(0, dp(40), 1));
+        nav.addView(eq, new LinearLayout.LayoutParams(0, dp(40), 1));
         library.setOnClickListener(v -> showLibrary());
         visual.setOnClickListener(v -> showVisualizer());
         eq.setOnClickListener(v -> showEqualizer());
-        root.addView(tabs);
+        root.addView(nav);
 
         ScrollView scroll = new ScrollView(this);
+        scroll.setClipToPadding(false);
         trackList = new LinearLayout(this);
         trackList.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(trackList);
@@ -146,14 +184,33 @@ public final class MainActivity extends Activity {
         LinearLayout playerPanel = new LinearLayout(this);
         playerPanel.setOrientation(LinearLayout.VERTICAL);
         playerPanel.setPadding(dp(14), dp(12), dp(14), dp(10));
-        playerPanel.setBackground(round(PANEL, 18));
-        nowTitle = text("Выбери музыку", 15, Color.WHITE, true);
-        nowArtist = text("Локальная медиатека устройства", 12, MUTED, false);
-        playerPanel.addView(nowTitle);
-        playerPanel.addView(nowArtist);
+        GradientDrawable dockBg = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xFF242024, 0xFF141216});
+        dockBg.setCornerRadius(dp(18));
+        dockBg.setStroke(dp(1), 0xFF393137);
+        playerPanel.setBackground(dockBg);
+        LinearLayout songLine = new LinearLayout(this);
+        songLine.setGravity(Gravity.CENTER_VERTICAL);
+        View liveDot = new View(this);
+        liveDot.setBackground(round(RED, 5));
+        songLine.addView(liveDot, new LinearLayout.LayoutParams(dp(7), dp(7)));
+        LinearLayout songNames = new LinearLayout(this);
+        songNames.setOrientation(LinearLayout.VERTICAL);
+        songNames.setPadding(dp(10), 0, 0, 0);
+        nowTitle = text("SELECT A TRACK", 14, Color.WHITE, true);
+        nowArtist = text("Your local music library", 10, MUTED, false);
+        songNames.addView(nowTitle);
+        songNames.addView(nowArtist);
+        songLine.addView(songNames, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView queue = text("QUEUE  ≡", 9, 0xFFE9A1A8, true);
+        songLine.addView(queue);
+        playerPanel.addView(songLine);
+
         progress = new SeekBar(this);
+        progress.setPadding(0, dp(3), 0, 0);
         progress.setProgressTintList(android.content.res.ColorStateList.valueOf(RED));
-        progress.setThumbTintList(android.content.res.ColorStateList.valueOf(RED));
+        progress.setThumbTintList(android.content.res.ColorStateList.valueOf(0xFFFFA1A9));
         progress.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar s, int p, boolean user) {
                 if (user && player != null) player.seekTo(p);
@@ -163,26 +220,44 @@ public final class MainActivity extends Activity {
         });
         playerPanel.addView(progress);
         LinearLayout times = new LinearLayout(this);
-        elapsed = text("0:00", 10, MUTED, false);
-        duration = text("0:00", 10, MUTED, false);
+        elapsed = text("0:00", 9, MUTED, false);
+        duration = text("0:00", 9, MUTED, false);
         times.addView(elapsed, new LinearLayout.LayoutParams(0, -2, 1));
         times.addView(duration);
         playerPanel.addView(times);
+
         LinearLayout controls = new LinearLayout(this);
         controls.setGravity(Gravity.CENTER);
-        TextView prev = control("|◀", 22);
-        playButton = control("▶", 28);
-        TextView next = control("▶|", 22);
-        controls.addView(prev, new LinearLayout.LayoutParams(dp(70), dp(52)));
-        controls.addView(playButton, new LinearLayout.LayoutParams(dp(84), dp(52)));
-        controls.addView(next, new LinearLayout.LayoutParams(dp(70), dp(52)));
+        TextView shuffle = control("⤨", 20);
+        TextView prev = control("Ⅱ◀", 19);
+        playButton = control("▶", 25);
+        playButton.setTextColor(Color.WHITE);
+        playButton.setBackground(round(0xFFB30D22, 28));
+        TextView next = control("▶Ⅱ", 19);
+        TextView repeat = control("↻", 20);
+        controls.addView(shuffle, new LinearLayout.LayoutParams(0, dp(46), 1));
+        controls.addView(prev, new LinearLayout.LayoutParams(0, dp(46), 1));
+        controls.addView(playButton, new LinearLayout.LayoutParams(dp(58), dp(46)));
+        controls.addView(next, new LinearLayout.LayoutParams(0, dp(46), 1));
+        controls.addView(repeat, new LinearLayout.LayoutParams(0, dp(46), 1));
         prev.setOnClickListener(v -> previous());
         next.setOnClickListener(v -> next());
         playButton.setOnClickListener(v -> togglePlayback());
+        shuffle.setOnClickListener(v -> {
+            if (player != null) player.setShuffleModeEnabled(!player.getShuffleModeEnabled());
+            Toast.makeText(this, player != null && player.getShuffleModeEnabled() ? "Shuffle on" : "Shuffle off", Toast.LENGTH_SHORT).show();
+        });
+        repeat.setOnClickListener(v -> {
+            if (player != null) {
+                int modeValue = player.getRepeatMode() == Player.REPEAT_MODE_OFF ? Player.REPEAT_MODE_ALL : Player.REPEAT_MODE_OFF;
+                player.setRepeatMode(modeValue);
+                Toast.makeText(this, modeValue == Player.REPEAT_MODE_ALL ? "Repeat all" : "Repeat off", Toast.LENGTH_SHORT).show();
+            }
+        });
         playerPanel.addView(controls);
-        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, -2);
-        pp.topMargin = dp(10);
-        root.addView(playerPanel, pp);
+        LinearLayout.LayoutParams dockP = new LinearLayout.LayoutParams(-1, -2);
+        dockP.topMargin = dp(10);
+        root.addView(playerPanel, dockP);
 
         setContentView(root);
         showLibrary();
@@ -499,6 +574,44 @@ public final class MainActivity extends Activity {
         Track(Uri uri, String title, String artist, long duration) {
             this.uri = uri; this.title = title == null ? "Unknown track" : title;
             this.artist = artist == null ? "Unknown artist" : artist; this.duration = duration;
+        }
+    }
+
+    private final class CoverArtView extends View {
+        private final android.graphics.Paint p = new android.graphics.Paint(3);
+        CoverArtView(Activity context) { super(context); }
+        @Override protected void onDraw(android.graphics.Canvas c) {
+            super.onDraw(c);
+            float w = getWidth(), h = getHeight();
+            c.save();
+            c.clipRect(0, 0, w, h, new android.graphics.Path());
+            p.setShader(new android.graphics.LinearGradient(0, 0, w, h,
+                    new int[]{0xFF6D1023, 0xFF210E19, 0xFF090B10},
+                    null, android.graphics.Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, h, p);
+            p.setShader(null);
+            p.setColor(0x22FFFFFF);
+            for (int i = 0; i < 8; i++) {
+                float y = h * (0.15f + i * 0.105f);
+                c.drawLine(w * 0.52f, y, w, y - h * 0.20f, p);
+            }
+            float cx = w * 0.50f, cy = h * 0.50f, r = Math.min(h * 0.40f, w * 0.22f);
+            p.setColor(0xFF08090D); c.drawCircle(cx, cy, r * 1.22f, p);
+            p.setStyle(android.graphics.Paint.Style.STROKE);
+            p.setStrokeWidth(dp(1));
+            for (int i = 0; i < 9; i++) {
+                p.setColor(i % 2 == 0 ? 0xFF4B4249 : 0xFF211D24);
+                c.drawCircle(cx, cy, r * (0.48f + i * 0.085f), p);
+            }
+            p.setStyle(android.graphics.Paint.Style.FILL);
+            p.setColor(0xFFB20D27); c.drawCircle(cx, cy, r * 0.36f, p);
+            p.setColor(0xFFFFA1A9); c.drawCircle(cx, cy, r * 0.08f, p);
+            p.setColor(0xFFFFE4E6);
+            p.setTextSize(dp(10)); p.setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD));
+            c.drawText("CAR TUNING  /  AUDIO PERFORMANCE", dp(13), h - dp(13), p);
+            p.setTextSize(dp(8)); p.setColor(0xFFD9BFC4);
+            c.drawText("RED EDITION", w - dp(88), dp(18), p);
+            c.restore();
         }
     }
 
