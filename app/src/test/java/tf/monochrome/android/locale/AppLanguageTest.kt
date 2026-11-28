@@ -81,10 +81,10 @@ class AppLanguageTest {
         // their own in the list.
         val names = AppLanguage.OPTIONS.associate { it.tag to it.nativeName }
         assertEquals("Русский", names["ru"])
-        assertEquals("简体中文", names["zh-CN"])
-        assertEquals("日本語", names["ja"])
-        assertEquals("Türkçe", names["tr"])
-        assertEquals("Deutsch", names["de"])
-        assertEquals("Italiano", names["it"])
+        assertEquals("Китайский (упрощённый)", names["zh-CN"])
+        assertEquals("Японский", names["ja"])
+        assertEquals("Турецкий", names["tr"])
+        assertEquals("Немецкий", names["de"])
+        assertEquals("Итальянский", names["it"])
     }
 }
