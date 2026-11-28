@@ -33,6 +33,8 @@ public final class CarDspProcessor {
         }
     }
     public void setPreampDb(float db){ preamp=(float)Math.pow(10.0,Math.max(-12,Math.min(6,db))/20.0); }
+    public float getPreampDb(){ return (float)(20.0*Math.log10(preamp)); }
+    public synchronized float getBandGainDb(int band){ if(band<0||band>=BANDS) throw new IllegalArgumentException("band"); return gains[band]; }
     public void setLimiterCeiling(float ceiling){ limiterCeiling=Math.max(0.5f,Math.min(0.999f,ceiling)); }
     public float processSample(float input,int channel) {
         float x=input*preamp;
