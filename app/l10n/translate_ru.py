@@ -49,10 +49,22 @@ def translate_many(values):
         batch = values[start:start+6]
         if len(batch)>1:
             try:
-                result = request_translation(SEP.join(batch))
+                protected_batches = []
+                sources = []
+                for batch_index, original in enumerate(batch):
+                    protected = []
+                    def hide(match):
+                        token = "ZXQPH" + str(batch_index).zfill(2) + "_" + str(len(protected)).zfill(3) + "ZXQ"
+                        protected.append((token, match.group(0)))
+                        return token
+                    sources.append(PH.sub(hide, original))
+                    protected_batches.append(protected)
+                result = request_translation(SEP.join(sources))
                 pieces = result.split("ZXQCARSTRINGSPLITZXQ")
                 if len(pieces)==len(batch):
-                    for original, translated in zip(batch,pieces):
+                    for original, translated, protected in zip(batch,pieces,protected_batches):
+                        for token, placeholder in protected:
+                            translated = translated.replace(token, placeholder)
                         cache[original] = translated.strip()
                     continue
             except Exception: pass
