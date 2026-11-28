@@ -3,50 +3,50 @@
     <!-- Skin only: derive from Poweramp's native dark theme and override color tokens.
          Do not override MilkDrop/visualizer styles, Lua assets, shaders or presets. -->
     <style name="CarTuningKZ" parent="com.maxmpz.audioplayer:style/ActivityTheme_Black">
-        <item name="colorPrimary">#E50914</item>
-        <item name="colorAccent">#FF1B2D</item>
-        <item name="colorControlActivated">#FF1B2D</item>
-        <item name="colorControlHighlight">#55E50914</item>
+        <item name="com.maxmpz.audioplayer:colorPrimary">#E50914</item>
+        <item name="com.maxmpz.audioplayer:colorAccent">#FF1B2D</item>
+        <item name="com.maxmpz.audioplayer:colorControlActivated">#FF1B2D</item>
+        <item name="com.maxmpz.audioplayer:colorControlHighlight">#55E50914</item>
 
-        <item name="colorBgPrimary">#210306</item>
-        <item name="colorBgPrimaryAlpha">#AA210306</item>
-        <item name="colorBgPrimaryStrictAlpha">#F0210306</item>
-        <item name="colorBgInverse">#090102</item>
-        <item name="colorBgInverseChecked">#35060B</item>
-        <item name="colorBgLight">#30060B</item>
-        <item name="colorBgCheckedLight">#48080F</item>
-        <item name="colorAABgColor">#160205</item>
-        <item name="colorDraggedBg">#AA160205</item>
+        <item name="com.maxmpz.audioplayer:colorBgPrimary">#210306</item>
+        <item name="com.maxmpz.audioplayer:colorBgPrimaryAlpha">#AA210306</item>
+        <item name="com.maxmpz.audioplayer:colorBgPrimaryStrictAlpha">#F0210306</item>
+        <item name="com.maxmpz.audioplayer:colorBgInverse">#090102</item>
+        <item name="com.maxmpz.audioplayer:colorBgInverseChecked">#35060B</item>
+        <item name="com.maxmpz.audioplayer:colorBgLight">#30060B</item>
+        <item name="com.maxmpz.audioplayer:colorBgCheckedLight">#48080F</item>
+        <item name="com.maxmpz.audioplayer:colorAABgColor">#160205</item>
+        <item name="com.maxmpz.audioplayer:colorDraggedBg">#AA160205</item>
 
-        <item name="colorItemPlayingMark">#5A0B13</item>
-        <item name="colorSeparator">#66E50914</item>
-        <item name="colorSeparatorLight">#3A1014</item>
-        <item name="colorBgNavbar">#170205</item>
-        <item name="colorBgTransparentNavbar">#CC170205</item>
-        <item name="colorNavbarIcons">#FFFF</item>
-        <item name="colorNavbarIconsLessContrast">#FF8A91</item>
+        <item name="com.maxmpz.audioplayer:colorItemPlayingMark">#5A0B13</item>
+        <item name="com.maxmpz.audioplayer:colorSeparator">#66E50914</item>
+        <item name="com.maxmpz.audioplayer:colorSeparatorLight">#3A1014</item>
+        <item name="com.maxmpz.audioplayer:colorBgNavbar">#170205</item>
+        <item name="com.maxmpz.audioplayer:colorBgTransparentNavbar">#CC170205</item>
+        <item name="com.maxmpz.audioplayer:colorNavbarIcons">#FFFF</item>
+        <item name="com.maxmpz.audioplayer:colorNavbarIconsLessContrast">#FF8A91</item>
 
-        <item name="colorFrs">#FF3344</item>
-        <item name="colorFrsTone">#FFFF</item>
-        <item name="colorFrsToneFill">#33FF1B2D</item>
-        <item name="colorFrsBackline">#FF5962</item>
-        <item name="colorEqKnobsLines1">#FF9AA0</item>
-        <item name="colorEqKnobsLines2">#5A2026</item>
-        <item name="colorKnobIndicator">#FF1B2D</item>
-        <item name="colorKnobIndicatorPressed">#FF6670</item>
-        <item name="colorKnob">#542027</item>
-        <item name="colorKnobBg">#210306</item>
-        <item name="colorPreampBg">#170205</item>
+        <item name="com.maxmpz.audioplayer:colorFrs">#FF3344</item>
+        <item name="com.maxmpz.audioplayer:colorFrsTone">#FFFF</item>
+        <item name="com.maxmpz.audioplayer:colorFrsToneFill">#33FF1B2D</item>
+        <item name="com.maxmpz.audioplayer:colorFrsBackline">#FF5962</item>
+        <item name="com.maxmpz.audioplayer:colorEqKnobsLines1">#FF9AA0</item>
+        <item name="com.maxmpz.audioplayer:colorEqKnobsLines2">#5A2026</item>
+        <item name="com.maxmpz.audioplayer:colorKnobIndicator">#FF1B2D</item>
+        <item name="com.maxmpz.audioplayer:colorKnobIndicatorPressed">#FF6670</item>
+        <item name="com.maxmpz.audioplayer:colorKnob">#542027</item>
+        <item name="com.maxmpz.audioplayer:colorKnobBg">#210306</item>
+        <item name="com.maxmpz.audioplayer:colorPreampBg">#170205</item>
 
-        <item name="colorSeekbarProgress">#FF1B2D</item>
-        <item name="colorSeekbarThumb">#FFFF</item>
-        <item name="colorPlayButtonsTint">#FFFF</item>
-        <item name="colorPlayButtonsBg">#B50914</item>
-        <item name="colorPlayButtonsStroke">#FFFF3344</item>
-        <item name="colorMetaInfo">#FFFFA8AE</item>
-        <item name="colorTrackMeta">#FFB0B0</item>
-        <item name="colorTrackNum">#FFFF7A84</item>
-        <item name="colorOnAABg">#FFFF</item>
-        <item name="colorOnAABgLessContrast">#FFE1E1</item>
+        <item name="com.maxmpz.audioplayer:colorSeekbarProgress">#FF1B2D</item>
+        <item name="com.maxmpz.audioplayer:colorSeekbarThumb">#FFFF</item>
+        <item name="com.maxmpz.audioplayer:colorPlayButtonsTint">#FFFF</item>
+        <item name="com.maxmpz.audioplayer:colorPlayButtonsBg">#B50914</item>
+        <item name="com.maxmpz.audioplayer:colorPlayButtonsStroke">#FFFF3344</item>
+        <item name="com.maxmpz.audioplayer:colorMetaInfo">#FFFFA8AE</item>
+        <item name="com.maxmpz.audioplayer:colorTrackMeta">#FFB0B0</item>
+        <item name="com.maxmpz.audioplayer:colorTrackNum">#FFFF7A84</item>
+        <item name="com.maxmpz.audioplayer:colorOnAABg">#FFFF</item>
+        <item name="com.maxmpz.audioplayer:colorOnAABgLessContrast">#FFE1E1</item>
     </style>
 </resources>
