@@ -22,6 +22,7 @@ import android.provider.MediaStore;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
@@ -728,7 +729,7 @@ public final class MainActivity extends Activity {
             for (int i = 0; i < CarDspProcessor.BANDS; i++) {
                 float x = left + (right - left) * i / (CarDspProcessor.BANDS - 1f);
                 float y = zero - (carDsp.getBandGainDb(i) / 12f) * ((bottom - top) / 2f);
-                paint.setColor(0xFFFFB0B8); canvas.drawCircle(x, y, dp(3.5f), paint);
+                paint.setColor(0xFFFFB0B8); canvas.drawCircle(x, y, 3.5f * getResources().getDisplayMetrics().density, paint);
             }
             paint.setTextSize(dp(8)); paint.setColor(0xFF9D8E95);
             canvas.drawText("+12", left, dp(9), paint);
