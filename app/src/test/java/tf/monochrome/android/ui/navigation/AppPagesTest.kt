@@ -76,7 +76,7 @@ class AppPagesTest {
         val migrated = migrateLegacyPageOrder(legacyDefault)
         val reconciled = reconcilePageOrder(migrated)
         assertEquals(migrated, reconciled.filter { it in migrated })
-        assertEquals(listOf(RADIO_PAGE_ID, SUBSONIC_PAGE_ID), reconciled - migrated.toSet())
+        assertEquals(listOf(SUBSONIC_PAGE_ID), reconciled - migrated.toSet())
     }
 
     /** A legacy order missing sections still ends up with every page. */
@@ -97,7 +97,7 @@ class AppPagesTest {
         assertEquals(stored, resolved.filter { it in stored })
         // A page that install predates is still added — that is reconcile's
         // job, and it does not make the legacy order win.
-        assertEquals(listOf(RADIO_PAGE_ID, SUBSONIC_PAGE_ID), resolved - stored.toSet())
+        assertEquals(listOf(SUBSONIC_PAGE_ID), resolved - stored.toSet())
     }
 
     /**
@@ -107,7 +107,7 @@ class AppPagesTest {
      */
     @Test
     fun `a stored order that still names Overview drops it and nothing else moves`() {
-        val stored = listOf("home", "discover", RADIO_PAGE_ID, "overview", "downloads", "local", "playlists", "favorites")
+        val stored = listOf("home", "discover", "overview", "downloads", "local", "playlists", "favorites")
         // My server postdates this order, so it arrives after Local, its
         // canonical predecessor; every page the user placed stays put.
         val expected = (stored - "overview").toMutableList().apply { add(indexOf("local") + 1, SUBSONIC_PAGE_ID) }
@@ -121,10 +121,10 @@ class AppPagesTest {
     fun `a written order keeps Overview where the stored order had it`() {
         // My server is placed last so that moving Playlists up one still swaps
         // it with Local, which is what puts Overview's position to the test.
-        val stored = listOf("home", "discover", RADIO_PAGE_ID, "local", "overview", "playlists", "favorites", "downloads", SUBSONIC_PAGE_ID)
+        val stored = listOf("home", "discover", "local", "overview", "playlists", "favorites", "downloads", SUBSONIC_PAGE_ID)
         val reordered = moveLibrarySection(reconcilePageOrder(stored), "playlists", -1)
         assertEquals(
-            listOf("home", "discover", RADIO_PAGE_ID, "playlists", "local", "overview", "favorites", "downloads", SUBSONIC_PAGE_ID),
+            listOf("home", "discover", "playlists", "local", "overview", "favorites", "downloads", SUBSONIC_PAGE_ID),
             keepLegacyIds(reordered, stored),
         )
     }
@@ -258,12 +258,11 @@ class AppPagesTest {
         assertTrue(canTogglePageVisibility(DEFAULT_PAGE_ORDER, emptySet(), "local"))
     }
 
-    /** Hiding Discover or Radio only removes a tab; Home and Library remain. */
+    /** Discover can be hidden without affecting Home or the music library. */
     @Test
-    fun `Discover and Radio can always be hidden`() {
-        val everythingElse = DEFAULT_PAGE_ORDER.toSet() - "discover" - RADIO_PAGE_ID - "home" - "local"
+    fun `Discover can always be hidden`() {
+        val everythingElse = DEFAULT_PAGE_ORDER.toSet() - "discover" - "home" - "local"
         assertTrue(canTogglePageVisibility(DEFAULT_PAGE_ORDER, everythingElse, "discover"))
-        assertTrue(canTogglePageVisibility(DEFAULT_PAGE_ORDER, everythingElse + "discover", RADIO_PAGE_ID))
     }
 
     // ── Moving Library sections ──────────────────────────────────────────
@@ -356,7 +355,7 @@ class AppPagesTest {
     }
 
     @Test
-    fun `the library pages are everything but Home, Discover and Radio`() {
+    fun `the library pages are everything but Home and Discover`() {
         assertEquals(listOf("local", SUBSONIC_PAGE_ID, "playlists", "favorites", "downloads"), LIBRARY_PAGE_IDS)
     }
 
@@ -377,7 +376,7 @@ class AppPagesTest {
 
     // ── Pages that draw themselves ─────────────────────────────────────
     //
-    // Home, Discover and World radio are not library sections: each owns its
+    // Home and Discover are not library sections: each owns its
     // whole surface, so the pager renders them directly instead of handing an
     // id to LibraryScreen. That split has to hold in both directions, and
     // neither half is visible at a glance.
@@ -385,48 +384,9 @@ class AppPagesTest {
     @Test
     fun `the self-drawn pages are exactly the ones LibraryScreen does not render`() {
         assertEquals(
-            listOf(Screen.Home.route, Screen.Discover.route, RADIO_PAGE_ID),
+            listOf(Screen.Home.route, Screen.Discover.route),
             APP_PAGE_IDS - LIBRARY_PAGE_IDS.toSet(),
         )
-    }
-
-    @Test
-    fun `the pager renders World radio itself instead of asking for a section`() {
-        // Without its own branch the id falls through to `else -> LibraryScreen`,
-        // which has no section by that name: a blank page and no other symptom.
-        val source = File("src/main/java/tf/monochrome/android/ui/navigation/MonochromeNavHost.kt")
-            .readText()
-        assertTrue(
-            "the pager has no RADIO_PAGE_ID branch — the globe would draw blank",
-            source.contains("RADIO_PAGE_ID ->"),
-        )
-    }
-
-    @Test
-    fun `World radio is a page rather than a destination`() {
-        // It used to be Screen.WorldRadio, reached from a button on Discover.
-        // Being a page is what makes Back leave it for Home like any other
-        // page, instead of unwinding a stack of its own — so a Screen object
-        // creeping back would quietly restore the old behaviour alongside the
-        // new one.
-        assertTrue("World radio is missing from the page list", RADIO_PAGE_ID in APP_PAGE_IDS)
-        assertEquals(tf.monochrome.android.R.string.page_world_radio, APP_PAGE_TITLES[RADIO_PAGE_ID])
-        val source = File("src/main/java/tf/monochrome/android/ui/navigation/MonochromeNavHost.kt")
-            .readText()
-        assertFalse(
-            "a Screen.WorldRadio object is back alongside the page",
-            source.contains("data object WorldRadio"),
-        )
-        assertFalse(
-            "something still navigates to World radio as a destination",
-            source.contains("Screen.WorldRadio"),
-        )
-    }
-
-    @Test
-    fun `World radio sits next to Discover, where it used to be reached from`() {
-        val order = DEFAULT_PAGE_ORDER
-        assertEquals(order.indexOf(Screen.Discover.route) + 1, order.indexOf(RADIO_PAGE_ID))
     }
 
     /**
