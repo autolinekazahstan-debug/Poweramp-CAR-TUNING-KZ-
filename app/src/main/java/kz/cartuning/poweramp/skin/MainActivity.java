@@ -79,7 +79,10 @@ public final class MainActivity extends Activity {
         getWindow().setNavigationBarColor(BG);
         player = new ExoPlayer.Builder(this).build();
         player.addListener(new Player.Listener() {
-            @Override public void onPlaybackStateChanged(int playbackState) {\n                if (playbackState == Player.STATE_READY) initEffects();\n            }\n            @Override public void onIsPlayingChanged(boolean isPlaying) {
+            @Override public void onPlaybackStateChanged(int playbackState) {
+                if (playbackState == Player.STATE_READY) initEffects();
+            }
+            @Override public void onIsPlayingChanged(boolean isPlaying) {
                 if (playButton != null) playButton.setText(isPlaying ? "Ⅱ" : "▶");
             }
             @Override public void onMediaItemTransition(MediaItem item, int reason) {
