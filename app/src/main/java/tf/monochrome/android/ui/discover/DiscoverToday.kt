@@ -269,7 +269,6 @@ internal fun TodayHero(
     hearted: Boolean,
     starting: Boolean,
     onPlay: () -> Unit,
-    onRadio: () -> Unit,
     onHeart: () -> Unit,
     onOpenMap: () -> Unit,
 ) {
@@ -311,11 +310,6 @@ internal fun TodayHero(
         Row(verticalAlignment = Alignment.CenterVertically) {
             PlayGenreButton(stringResource(R.string.action_play), starting, accent, onPlay)
             Spacer(Modifier.width(8.dp))
-            FilledTonalButton(onClick = onRadio, enabled = !starting) {
-                Icon(Icons.Default.Radio, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.tab_radio))
-            }
             Spacer(Modifier.weight(1f))
             IconButton(onClick = onHeart) {
                 Icon(
@@ -459,42 +453,6 @@ internal fun SpotlightCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-        }
-    }
-}
-
-/** The way to the World radio page, as a card in the feed. */
-@Composable
-internal fun WorldRadioCard() {
-    val accent = MaterialTheme.colorScheme.tertiary
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(
-                    Brush.radialGradient(listOf(accent.copy(alpha = 0.55f), accent.copy(alpha = 0.12f))),
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Default.Public, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
-        }
-        Spacer(Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.world_radio),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = stringResource(R.string.cities_on_air),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }
