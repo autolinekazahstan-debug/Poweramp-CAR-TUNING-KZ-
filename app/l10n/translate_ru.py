@@ -23,7 +23,7 @@ def request_translation(text):
     return "".join(part[0] for part in data[0] if part and part[0])
 
 def save_cache():
-    save_cache()
+    CACHE_FILE.write_text(json.dumps(cache,ensure_ascii=False,indent=2),encoding="utf-8")
 
 def translate_one(text):
     if not text or not re.search(r"[A-Za-z]{2}", text): return text
