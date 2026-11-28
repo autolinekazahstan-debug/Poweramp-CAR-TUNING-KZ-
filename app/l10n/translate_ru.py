@@ -22,6 +22,9 @@ def request_translation(text):
         data = json.loads(response.read().decode("utf-8"))
     return "".join(part[0] for part in data[0] if part and part[0])
 
+def save_cache():
+    save_cache()
+
 def translate_one(text):
     if not text or not re.search(r"[A-Za-z]{2}", text): return text
     if text in cache: return cache[text]
@@ -32,54 +35,29 @@ def translate_one(text):
         return token
     source = PH.sub(hide,text)
     error = None
-    for attempt in range(5):
+    # Google Translate throttles bursts. Retry slowly and checkpoint every
+    # successful translation so an interrupted CI run never loses its work.
+    for delay in (8, 20, 45, 90, 180, 300):
         try:
             result = request_translation(source)
             for token, original in protected: result = result.replace(token,original)
             cache[text] = result
+            save_cache()
+            time.sleep(0.35)
             return result
         except Exception as exc:
             error = exc
-            time.sleep(1.5*(attempt+1))
-    raise RuntimeError("Translation failed: "+repr(text[:100])) from error
+            time.sleep(delay)
+    raise RuntimeError("Translation failed after rate-limit backoff: "+repr(text[:100])) from error
 
 def translate_many(values):
     values = list(dict.fromkeys(v for v in values if v and re.search(r"[A-Za-z]{2}",v) and v not in cache))
-    batches = []
-    current = []
-    current_chars = 0
-    for value in values:
-        if current and (len(current) >= 20 or current_chars + len(value) > 2500):
-            batches.append(current)
-            current, current_chars = [], 0
-        current.append(value)
-        current_chars += len(value)
-    if current:
-        batches.append(current)
-    for batch in batches:
-        if len(batch)>1:
-            try:
-                protected_batches = []
-                sources = []
-                for batch_index, original in enumerate(batch):
-                    protected = []
-                    def hide(match):
-                        token = "ZXQPH" + str(batch_index).zfill(2) + "_" + str(len(protected)).zfill(3) + "ZXQ"
-                        protected.append((token, match.group(0)))
-                        return token
-                    sources.append(PH.sub(hide, original))
-                    protected_batches.append(protected)
-                result = request_translation(SEP.join(sources))
-                pieces = result.split("ZXQCARSTRINGSPLITZXQ")
-                if len(pieces)==len(batch):
-                    for original, translated, protected in zip(batch,pieces,protected_batches):
-                        for token, placeholder in protected:
-                            translated = translated.replace(token, placeholder)
-                        cache[original] = translated.strip()
-                    continue
-            except Exception: pass
-        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-            list(pool.map(translate_one,batch))
+    # Deliberately serial: parallel requests trigger HTTP 429 and waste the
+    # translations already completed. The cache is persisted after each item.
+    for index, value in enumerate(values, 1):
+        translate_one(value)
+        if index % 50 == 0:
+            print(f"Russian translation progress: {index}/{len(values)} new strings")
 
 def plural_source(text,count):
     matches=[m for m in PH.finditer(text) if m.group(0).endswith(("d","f"))]
