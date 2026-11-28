@@ -460,7 +460,7 @@ private fun VisualizerHero(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(16.dp)
-                        .background(Color(0xE60B0908), CircleShape)
+                        .background(Brush.linearGradient(listOf(Color(0xFF3A1010), Color(0xFF090909))), CircleShape)
                         .border(1.dp, Color(0xFFFFC857), CircleShape),
                 ) {
                     Icon(
@@ -1000,7 +1000,7 @@ private fun HeroCoverArt(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(10.dp)
-                    .background(Color(0xF20B0908), CircleShape)
+                    .background(Brush.linearGradient(listOf(Color(0xFF3A1010), Color(0xFF090909))), CircleShape)
                     .border(1.5.dp, Color(0xFFFFC857), CircleShape),
             ) {
                 Icon(
