@@ -288,39 +288,76 @@ public final class MainActivity extends Activity {
     }
 
     private void showEqualizer() {
-        if (equalizer == null) {
-            Toast.makeText(this, "Запусти трек — тогда можно подключить системный эквалайзер устройства.", Toast.LENGTH_LONG).show();
-            return;
-        }
+        ScrollView scroll = new ScrollView(this);
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(16), dp(10), dp(16), dp(10));
-        short[] range = equalizer.getBandLevelRange();
-        for (short band = 0; band < equalizer.getNumberOfBands(); band++) {
-            final short bandIndex = band;
-            int freq = equalizer.getCenterFreq(bandIndex) / 1000;
-            TextView label = text(freq + " Hz", 12, Color.WHITE, true);
+        scroll.addView(panel);
+        panel.addView(text("ГОТОВЫЕ ПРЕСЕТЫ", 11, RED, true));
+        LinearLayout presets = new LinearLayout(this);
+        String[] presetNames = {"FLAT", "BASS", "ROCK", "VOCAL", "ELECTRO"};
+        float[][] presetValues = {
+                {0,0,0,0,0,0,0,0,0,0},
+                {5,4,3,1,0,0,0,1,2,2},
+                {4,3,1,0,-1,1,3,4,4,3},
+                {-2,-1,0,2,4,4,3,1,0,-1},
+                {4,3,0,-2,-1,2,4,3,2,1}
+        };
+        for (int p = 0; p < presetNames.length; p++) {
+            final int presetIndex = p;
+            Button preset = tab(presetNames[p], false);
+            presets.addView(preset, new LinearLayout.LayoutParams(0, dp(38), 1));
+            preset.setOnClickListener(v -> {
+                for (int band = 0; band < CarDspProcessor.BANDS; band++) {
+                    carDsp.setBandGainDb(band, presetValues[presetIndex][band], 48000);
+                }
+                showEqualizer();
+            });
+        }
+        panel.addView(presets);
+        TextView preampTitle = text("PREAMP  •  " + String.format(Locale.US, "%.1f dB", carDsp.getPreampDb()), 12, Color.WHITE, true);
+        panel.addView(preampTitle);
+        SeekBar preamp = new SeekBar(this);
+        preamp.setMax(18);
+        preamp.setProgress(Math.max(0, Math.min(18, Math.round(carDsp.getPreampDb() + 12))));
+        preamp.setProgressTintList(android.content.res.ColorStateList.valueOf(RED));
+        preamp.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar s, int value, boolean from) {
+                float db = value - 12;
+                preampTitle.setText("PREAMP  •  " + String.format(Locale.US, "%.1f dB", db));
+                if (from) carDsp.setPreampDb(db);
+            }
+            @Override public void onStartTrackingTouch(SeekBar s) {}
+            @Override public void onStopTrackingTouch(SeekBar s) {}
+        });
+        panel.addView(preamp);
+        String[] labels = {"31 Hz","63 Hz","125 Hz","250 Hz","500 Hz","1 kHz","2 kHz","4 kHz","8 kHz","16 kHz"};
+        for (int band = 0; band < CarDspProcessor.BANDS; band++) {
+            final int bandIndex = band;
+            TextView label = text(labels[band] + "  •  " + String.format(Locale.US, "%.1f dB", carDsp.getBandGainDb(band)), 12, Color.WHITE, true);
             panel.addView(label);
             SeekBar slider = new SeekBar(this);
-            slider.setMax(range[1] - range[0]);
-            slider.setProgress(equalizer.getBandLevel(bandIndex) - range[0]);
+            slider.setMax(24);
+            slider.setProgress(Math.max(0, Math.min(24, Math.round(carDsp.getBandGainDb(band) + 12))));
             slider.setProgressTintList(android.content.res.ColorStateList.valueOf(RED));
             slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-                @Override public void onProgressChanged(SeekBar s, int p, boolean from) {
-                    if (from) equalizer.setBandLevel(bandIndex, (short)(p + range[0]));
+                @Override public void onProgressChanged(SeekBar s, int value, boolean from) {
+                    float db = value - 12;
+                    label.setText(labels[bandIndex] + "  •  " + String.format(Locale.US, "%.1f dB", db));
+                    if (from) carDsp.setBandGainDb(bandIndex, db, 48000);
                 }
                 @Override public void onStartTrackingTouch(SeekBar s) {}
                 @Override public void onStopTrackingTouch(SeekBar s) {}
             });
             panel.addView(slider);
         }
-        addEffectControl(panel, "BASS BOOST", bassBoost != null, value -> {
+        addEffectControl(panel, "DEVICE BASS BOOST", bassBoost != null, value -> {
             if (bassBoost != null) bassBoost.setStrength((short)value);
         });
-        addEffectControl(panel, "VIRTUALIZER", virtualizer != null, value -> {
+        addEffectControl(panel, "DEVICE VIRTUALIZER", virtualizer != null, value -> {
             if (virtualizer != null) virtualizer.setStrength((short)value);
         });
-        new AlertDialog.Builder(this).setTitle("CAR TUNING KZ  •  DSP").setView(panel)
+        new AlertDialog.Builder(this).setTitle("CAR TUNING KZ  •  DSP STUDIO").setView(scroll)
                 .setPositiveButton("ГОТОВО", null).show();
     }
 
