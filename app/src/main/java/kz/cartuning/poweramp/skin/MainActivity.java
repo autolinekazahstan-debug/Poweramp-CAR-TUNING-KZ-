@@ -31,10 +31,12 @@ import android.widget.Toast;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.Player;
 import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.common.util.UnstableApi;
 
 import java.util.ArrayList;
 import java.util.Locale;
 
+@UnstableApi
 public final class MainActivity extends Activity {
     private static final int RED = Color.rgb(255, 35, 54);
     private static final int BG = Color.rgb(9, 9, 11);
@@ -46,6 +48,7 @@ public final class MainActivity extends Activity {
     private final ArrayList<Track> tracks = new ArrayList<>();
     private final Handler handler = new Handler();
     private ExoPlayer player;
+    private final CarDspProcessor carDsp = new CarDspProcessor();
     private Equalizer equalizer;
     private BassBoost bassBoost;
     private Virtualizer virtualizer;
@@ -78,7 +81,7 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
-        player = new ExoPlayer.Builder(this).build();
+        player = new ExoPlayer.Builder(this, new CarAudioRenderersFactory(this, carDsp)).build();
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int playbackState) {
                 if (playbackState == Player.STATE_READY) initEffects();
