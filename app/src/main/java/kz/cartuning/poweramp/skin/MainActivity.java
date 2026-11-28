@@ -79,7 +79,7 @@ public final class MainActivity extends Activity {
         getWindow().setNavigationBarColor(BG);
         player = new ExoPlayer.Builder(this).build();
         player.addListener(new Player.Listener() {
-            @Override public void onIsPlayingChanged(boolean isPlaying) {
+            @Override public void onPlaybackStateChanged(int playbackState) {\n                if (playbackState == Player.STATE_READY) initEffects();\n            }\n            @Override public void onIsPlayingChanged(boolean isPlaying) {
                 if (playButton != null) playButton.setText(isPlaying ? "Ⅱ" : "▶");
             }
             @Override public void onMediaItemTransition(MediaItem item, int reason) {
@@ -290,11 +290,11 @@ public final class MainActivity extends Activity {
             panel.addView(label);
             SeekBar slider = new SeekBar(this);
             slider.setMax(range[1] - range[0]);
-            slider.setProgress(equalizer.getBandLevel(band) - range[0]);
+            slider.setProgress(equalizer.getBandLevel(bandIndex) - range[0]);
             slider.setProgressTintList(android.content.res.ColorStateList.valueOf(RED));
             slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override public void onProgressChanged(SeekBar s, int p, boolean from) {
-                    if (from) equalizer.setBandLevel(band, (short)(p + range[0]));
+                    if (from) equalizer.setBandLevel(bandIndex, (short)(p + range[0]));
                 }
                 @Override public void onStartTrackingTouch(SeekBar s) {}
                 @Override public void onStopTrackingTouch(SeekBar s) {}
